@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	18%{?dist}
+Release:	26%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -55,6 +55,14 @@ Patch10:	bz917681-VirtualDomain-heartbeat-updates_v2.patch
 Patch11:	bz1016140-start-predefined-domains.patch
 Patch12:	bz917681-ipv6-send_ua-fix.patch
 Patch13:	bz917681-ocft_fedora_supported_test_cases.patch
+Patch14:	bz1033016-nfsserver-missing-etab.patch
+Patch15:	bz917681-slapd-heartbeat-updates.patch
+Patch16:	bz917681-tomcat-heartbeat-updates.patch
+Patch17:	bz1029061-virtualdomain-parse-error.patch 
+Patch18:	bz1064512-clvmd-agent.patch
+Patch19:	bz1060367-vm-monitor-wo-libvirtd.patch
+Patch20:	bz1060367-vm-monitor-wo-libvirtd_2.patch
+
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
 
@@ -108,6 +116,8 @@ Requires: /usr/sbin/rpc.nfsd /sbin/rpc.statd /usr/sbin/rpc.mountd
 %if %{with linuxha}
 # tools needed for Filesystem resource
 Requires: psmisc
+# Tools needed for clvm resource. 
+Requires: procps-ng
 %endif
 
 %description
@@ -151,6 +161,13 @@ exit 1
 %patch11 -p1
 %patch12 -p1 -b .bz917681.1
 %patch13 -p1 -b .bz917681.1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -176,6 +193,8 @@ CFLAGS="${CFLAGS} ${RPM_OPT_FLAGS}"
 %endif
 
 export CFLAGS
+
+chmod 755 heartbeat/clvm
 
 %configure \
 	%{conf_opt_fatal} \
@@ -265,7 +284,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/AoEtarget
 %exclude /usr/lib/ocf/resource.d/heartbeat/AudibleAlarm
 %exclude /usr/lib/ocf/resource.d/heartbeat/ClusterMon
-%exclude /usr/lib/ocf/resource.d/heartbeat/Delay
 %exclude /usr/lib/ocf/resource.d/heartbeat/EvmsSCC
 %exclude /usr/lib/ocf/resource.d/heartbeat/Evmsd
 %exclude /usr/lib/ocf/resource.d/heartbeat/ICP
@@ -313,7 +331,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ClusterMon.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_Delay.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_EvmsSCC.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_Evmsd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ICP.7.gz
@@ -392,6 +409,52 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+* Tue Mar 18 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26
+- Handle monitor qemu based VirtualDomain resources without
+  requiring libvirtd even if configuration file does not
+  contain an 'emulator' value pointing to the emulator binary.
+
+  Resolves: rhbz#1060367
+
+* Fri Feb 14 2014 David Vossel <dvossel@redhat.com> - 3.9.5-25
+- Rename clvmd agent to clvm to avoid problems associated
+  with having a resource-agent named the same exact name
+  as the binary the agent manages.
+
+  Resolves: rhbz#1064512
+
+* Fri Feb 14 2014 David Vossel <dvossel@redhat.com> - 3.9.5-24
+- Addition of the clvmd resource-agent
+- Support monitoring qemu based VirtualDomain resources without
+  requiring libvirtd to be running.
+
+  Resolves: rhbz#1064512
+  Resolves: rhbz#1060367
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.9.5-23
+- Mass rebuild 2014-01-24
+
+* Mon Jan 20 2014 David Vossel <dvossel@redhat.com> - 3.9.5-22
+- Fixes VirtualDomain config parse error.
+
+  Resolves: rhbz#1029061
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.9.5-21
+- Mass rebuild 2013-12-27
+
+* Tue Nov 26 2013 David Vossel <dvossel@redhat.com> - 3.9.5-20
+- tomcat agent updates for pacemaker support
+- slapd agent updates for pacemaker support
+- Fixes missing etab file required for nfsserver
+
+  Resolves: rhbz#1033016
+  Resolves: rhbz#917681
+
+* Wed Nov 20 2013 David Vossel <dvossel@redhat.com> - 3.9.5-19
+- Add back the Delay agent.
+
+  Resolves: rhbz#917681
+
 * Thu Nov 07 2013 David Vossel <dvossel@redhat.com> - 3.9.5-18
 - Remove support for (nginx, mysql-proxy, rsyslog). nginx and
   mysql-proxy are not a supported projects. Rsyslog is not an
