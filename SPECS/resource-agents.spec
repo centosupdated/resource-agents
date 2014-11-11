@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	26%{?dist}
+Release:	26%{?dist}.5
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -62,6 +62,9 @@ Patch17:	bz1029061-virtualdomain-parse-error.patch
 Patch18:	bz1064512-clvmd-agent.patch
 Patch19:	bz1060367-vm-monitor-wo-libvirtd.patch
 Patch20:	bz1060367-vm-monitor-wo-libvirtd_2.patch
+Patch21:	bz1091101-nfs-updates.patch
+Patch22:	bz1091101-nfs-error-msg-fix.patch
+Patch23:	bz1091101-nfs-rquotad-port-option-fix.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -168,11 +171,16 @@ exit 1
 %patch18 -p1
 %patch19 -p1
 %patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
 
 %build
 if [ ! -f configure ]; then
 	./autogen.sh
 fi
+
+chmod 755 heartbeat/nfsnotify
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -409,6 +417,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+* Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.5
+- Support NFSv4 Active/Passive use case.
+
+  Resolves: rhbz#1158901
+
 * Tue Mar 18 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26
 - Handle monitor qemu based VirtualDomain resources without
   requiring libvirtd even if configuration file does not
