@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	26%{?dist}.5
+Release:	26%{?dist}.6
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -65,6 +65,8 @@ Patch20:	bz1060367-vm-monitor-wo-libvirtd_2.patch
 Patch21:	bz1091101-nfs-updates.patch
 Patch22:	bz1091101-nfs-error-msg-fix.patch
 Patch23:	bz1091101-nfs-rquotad-port-option-fix.patch
+Patch24:	bz1116166-galera-agent.patch
+Patch25:	bz1116166-galera-updates.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -174,12 +176,16 @@ exit 1
 %patch21 -p1
 %patch22 -p1
 %patch23 -p1
+%patch24 -p1
+%patch25 -p1
 
 %build
 if [ ! -f configure ]; then
 	./autogen.sh
 fi
 
+chmod 755 heartbeat/galera
+chmod 755 heartbeat/mysql-common.sh
 chmod 755 heartbeat/nfsnotify
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
@@ -417,6 +423,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+* Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.6
+- Support for galera resource-agent
+
+  Resolves: rhbz#1116166
 
 * Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.5
 - Support NFSv4 Active/Passive use case.
