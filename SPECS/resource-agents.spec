@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	26%{?dist}.6
+Release:	26%{?dist}.7
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -67,6 +67,7 @@ Patch22:	bz1091101-nfs-error-msg-fix.patch
 Patch23:	bz1091101-nfs-rquotad-port-option-fix.patch
 Patch24:	bz1116166-galera-agent.patch
 Patch25:	bz1116166-galera-updates.patch
+Patch26:	rabbitmq-cluster.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -178,6 +179,7 @@ exit 1
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+%patch26 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -187,6 +189,7 @@ fi
 chmod 755 heartbeat/galera
 chmod 755 heartbeat/mysql-common.sh
 chmod 755 heartbeat/nfsnotify
+chmod 755 heartbeat/rabbitmq-cluster
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -423,6 +426,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+
+* Mon Jan 26 2015 David Vossel <dvossel@redhat.com> - 3.9.5-26.7
+- Support for rabbitmq-cluster resource-agent
+
+  Resolves: rhbz#1185753
 
 * Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.6
 - Support for galera resource-agent
