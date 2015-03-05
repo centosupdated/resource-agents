@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	26%{?dist}.7
+Release:	40%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -62,12 +62,43 @@ Patch17:	bz1029061-virtualdomain-parse-error.patch
 Patch18:	bz1064512-clvmd-agent.patch
 Patch19:	bz1060367-vm-monitor-wo-libvirtd.patch
 Patch20:	bz1060367-vm-monitor-wo-libvirtd_2.patch
-Patch21:	bz1091101-nfs-updates.patch
-Patch22:	bz1091101-nfs-error-msg-fix.patch
-Patch23:	bz1091101-nfs-rquotad-port-option-fix.patch
-Patch24:	bz1116166-galera-agent.patch
-Patch25:	bz1116166-galera-updates.patch
-Patch26:	rabbitmq-cluster.patch
+Patch21:	bz1116166-galera-agent.patch
+Patch22:	bz1091101-nfs-updates.patch
+Patch23:	bz1091101-nfs-error-msg-fix.patch
+Patch24:	bz1091101-nfs-rquotad-port-option-fix.patch
+Patch25:	bz1083041-virtual-domain-monitor-lxc-fix.patch
+Patch26:	bz1083231-fs-wait-module-load.patch
+Patch27:	bz1097593-LVM-warn-lvmetad.patch
+Patch28:	bz1105655-virtualdomain-restore-start-stop-default-timeout.patch
+Patch29:	bz1128933-IPaddr2-exit-reason-support.patch
+Patch30:	bz1128933-VirtualDomain-exit-reason-support.patch
+Patch31:	bz1128933-binary-check-exit-reason-support.patch
+Patch32:	bz1128933-exportfs-exit-reason-support.patch
+Patch33:	bz1128933-introducing-exit-reason-support.patch
+Patch34:	bz1128933-nfsnotify-exit-reason-support.patch
+Patch35:	bz1128933-nfssserver-exit-reason-support.patch
+Patch36:	bz773395-clvm-autoset-locking-type.patch
+Patch37:	bz1058102-man-page-updates.patch
+Patch38:	bz1118029-iscsi-agents.patch
+Patch39:	bz1122285-ethmonitor-infiniband.patch
+Patch40:	bz1128933-exit-reason-string-updates.patch
+Patch41:	bz1095944-safe-umount-option.patch
+Patch42:	bz1118029_iscsi_syntax_fix.patch
+Patch43:	bz1138871_mysql_stop_fix.patch
+Patch44:	bz1116166-Low-galera-do-not-advertise-notify-in-the-usage.patch
+Patch45:	bz1116166-Low-galera-be-very-generous-in-the-promotion-timeout.patch
+Patch46:	bz1116166-galera-do-not-ignore-check_password.patch
+Patch47:	bz1128933-Fix-shellfuncs-fix-syntax-error-caused-by-exit_reaso.patch
+Patch48:	bz1128933-Fix-ocf_exit_reason-implicit-format-string-s-for-sin.patch
+Patch49:	bz1128933-Fix-ha_log-drop-global-__ha_log_ignore_stderr_once-h.patch
+Patch50:	bz1138871-avoid-check-binary-in-validate.patch
+Patch51:	bz1138871-mysql-error-validation-fails-monitor.patch
+Patch52:	bz1135026-introducing-docker-agent.patch
+Patch53:	bz1135026-docker-stop-fix.patch
+Patch54:	bz1135026-docker-name-arg.patch
+Patch55:	bz1135026-docker-monitor_cmd-arg.patch
+Patch56:	bz1135026-docker-handle-invalid-monitor-cmd.patch
+Patch57:	bz1118029-iscsi-remove-write-back.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -120,6 +151,8 @@ Requires: /usr/sbin/rpc.nfsd /sbin/rpc.statd /usr/sbin/rpc.mountd
 ## Runtime dependencies required to guarantee heartbeat agents
 ## are functional
 %if %{with linuxha}
+# ethmonitor requires the bc calculator
+Requires: bc
 # tools needed for Filesystem resource
 Requires: psmisc
 # Tools needed for clvm resource. 
@@ -180,6 +213,37 @@ exit 1
 %patch24 -p1
 %patch25 -p1
 %patch26 -p1
+%patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+%patch45 -p1
+%patch46 -p1
+%patch47 -p1
+%patch48 -p1
+%patch49 -p1
+%patch50 -p1
+%patch51 -p1
+%patch52 -p1
+%patch53 -p1
+%patch54 -p1
+%patch55 -p1
+%patch56 -p1
+%patch57 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -189,7 +253,7 @@ fi
 chmod 755 heartbeat/galera
 chmod 755 heartbeat/mysql-common.sh
 chmod 755 heartbeat/nfsnotify
-chmod 755 heartbeat/rabbitmq-cluster
+chmod 755 heartbeat/docker
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -323,8 +387,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/db2
 %exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
 %exclude /usr/lib/ocf/resource.d/heartbeat/fio
-%exclude /usr/lib/ocf/resource.d/heartbeat/iSCSILogicalUnit
-%exclude /usr/lib/ocf/resource.d/heartbeat/iSCSITarget
 %exclude /usr/lib/ocf/resource.d/heartbeat/ids
 %exclude /usr/lib/ocf/resource.d/heartbeat/iscsi
 %exclude /usr/lib/ocf/resource.d/heartbeat/jboss
@@ -371,8 +433,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_db2.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_iSCSILogicalUnit.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_iSCSITarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ids.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_iscsi.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_jboss.7.gz
@@ -427,21 +487,108 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
 %changelog
 
+* Fri Dec 19 2014 David Vossel <dvossel@redhat.com> - 3.9.5-40
+- Remove usage of write_back from iSCSILogicalUnit
 
-* Mon Jan 26 2015 David Vossel <dvossel@redhat.com> - 3.9.5-26.7
-- Support for rabbitmq-cluster resource-agent
+  Resolves: rhbz#1118029
 
-  Resolves: rhbz#1185753
+* Thu Dec 11 2014 David Vossel <dvossel@redhat.com> - 3.9.5-39
+- Updates spec file to include iscsi resources
 
-* Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.6
-- Support for galera resource-agent
+  Resolves: rhbz#1118029
+
+* Mon Oct 27 2014 David Vossel <dvossel@redhat.com> - 3.9.5-38
+- Handle invalid monitor_cmd option for docker resource-agent
+
+  Resolves: rhbz#1135026
+
+* Sun Oct 26 2014 David Vossel <dvossel@redhat.com> - 3.9.5-37
+- Rename docker agent's 'container' arg to 'name' to avoid confusion
+  with pacemaker's metadata 'container' argument.
+- Introduce monitor_cmd into docker agent.
+
+  Resolves: rhbz#1135026
+
+* Thu Oct 23 2014 David Vossel <dvossel@redhat.com> - 3.9.5-36
+- Fixes cleaning up stale docker containers during stop if
+  container instance failed.
+
+  Resolves: rhbz#1135026
+
+* Thu Oct 23 2014 David Vossel <dvossel@redhat.com> - 3.9.5-35
+- Introduces docker resource-agent for managing docker containers.
+  The docker agent is being released as tech preview.
+
+  Resolves: rhbz#1135026
+
+* Wed Oct 22 2014 David Vossel <dvossel@redhat.com> - 3.9.5-34
+- Fixes mysql agents behavior when monitoring resource instance
+  when environment validation fails.
+
+  Resolves: rhbz#1138871
+
+* Tue Sep 23 2014 David Vossel <dvossel@redhat.com> - 3.9.5-33
+- Merges latest upstream patches for galera agent
+- Merges latest upstream patchs for exit reason string
 
   Resolves: rhbz#1116166
+  Resolves: rhbz#1128933
 
-* Thu Oct 30 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26.5
-- Support NFSv4 Active/Passive use case.
+* Tue Sep 17 2014 David Vossel <dvossel@redhat.com> - 3.9.5-32
+- Fixes iSCSILogicalUnit syntax error
+- Fixes mysql stop operation when db storage is unavailable
 
-  Resolves: rhbz#1158901
+  Resolves: rhbz#1118029
+  Resolves: rhbz#1138871
+
+* Mon Aug 25 2014 David Vossel <dvossel@redhat.com> - 3.9.5-31
+- Man page updates give pcs config examples
+- add iscsi agent support
+- add infiniband support to ethmonitor
+- add resource-agent support of exit reason string
+- add safe umount option to Filesystem resource agent
+
+  Resolves: rhbz#1058102
+  Resolves: rhbz#1118029
+  Resolves: rhbz#1122285
+  Resolves: rhbz#1128933
+  Resolves: rhbz#1095944
+
+* Fri Aug 15 2014 David Vossel <dvossel@redhat.com> - 3.9.5-30
+- Support monitor of lxc without requiring libvirt.
+- Wait for filesystem modules to load during start.
+- Warn users managing clustered LVM when lvmetad is in use.
+- Restore VirtualDomain default start stop timeout values.
+- Support exit reason string
+- Auto set lvm locking type to clustered when clvmd is in use.
+
+Resolves: rhbz# 1083041
+Resolves: rhbz# 1083231
+Resolves: rhbz# 1097593
+Resolves: rhbz# 1105655
+Resolves: rhbz# 1128933
+Resolves: rhbz# 773395
+
+
+* Fri Jul 18 2014 David Vossel <dvossel@redhat.com> - 3.9.5-29
+- Support the check_user and check_passwd galera resource-agent
+  options.
+- Minor NFS agent updates.
+
+  Resolves: rhbz#1116166
+  Resolves: rhbz#1091101
+
+* Thu Jul 10 2014 David Vossel <dvossel@redhat.com> - 3.9.5-28
+- Updates to nfs server related agent.
+- Introduces nfsnotify for sending NFSv3 NSM state change
+  notifications allowing NFSv3 clients to reclaim locks.
+
+  Resolves: rhbz#1091101
+
+* Wed Jul 09 2014 David Vossel <dvossel@redhat.com> - 3.9.5-27
+- Introducing the galera resource-agent.
+
+  Resolves: rhbz#1116166
 
 * Tue Mar 18 2014 David Vossel <dvossel@redhat.com> - 3.9.5-26
 - Handle monitor qemu based VirtualDomain resources without
