@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	40%{?dist}
+Release:	40%{?dist}.2
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -99,6 +99,7 @@ Patch54:	bz1135026-docker-name-arg.patch
 Patch55:	bz1135026-docker-monitor_cmd-arg.patch
 Patch56:	bz1135026-docker-handle-invalid-monitor-cmd.patch
 Patch57:	bz1118029-iscsi-remove-write-back.patch
+Patch58:	rabbitmq-cluster.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -244,6 +245,7 @@ exit 1
 %patch55 -p1
 %patch56 -p1
 %patch57 -p1
+%patch58 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -254,6 +256,7 @@ chmod 755 heartbeat/galera
 chmod 755 heartbeat/mysql-common.sh
 chmod 755 heartbeat/nfsnotify
 chmod 755 heartbeat/docker
+chmod 755 heartbeat/rabbitmq-cluster
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -486,6 +489,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+* Mon Jan 26 2015 David Vossel <dvossel@redhat.com> - 3.9.5-20.2
+- Support for rabbitmq-cluster resource-agent
+
+  Resolves: rhbz#1185754
 
 * Fri Dec 19 2014 David Vossel <dvossel@redhat.com> - 3.9.5-40
 - Remove usage of write_back from iSCSILogicalUnit
