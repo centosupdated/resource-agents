@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	40%{?dist}.3
+Release:	40%{?dist}.4
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -101,6 +101,7 @@ Patch56:	bz1135026-docker-handle-invalid-monitor-cmd.patch
 Patch57:	bz1118029-iscsi-remove-write-back.patch
 Patch58:	rabbitmq-cluster.patch
 Patch59:	bz1189187-redis-agent.patch
+Patch60:	NovaCompute.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -248,6 +249,7 @@ exit 1
 %patch57 -p1
 %patch58 -p1
 %patch59 -p1
+%patch60 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -260,6 +262,7 @@ chmod 755 heartbeat/nfsnotify
 chmod 755 heartbeat/docker
 chmod 755 heartbeat/rabbitmq-cluster
 chmod 755 heartbeat/redis
+chmod 755 heartbeat/NovaCompute
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -338,6 +341,7 @@ rm -rf %{buildroot}
 /usr/lib/ocf/lib/heartbeat
 
 /usr/lib/ocf/resource.d/heartbeat
+/usr/lib/ocf/resource.d/openstack
 %if %{with rgmanager}
 /usr/lib/ocf/resource.d/redhat
 %endif
@@ -492,6 +496,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+* Thu Jun 11 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.4
+- Support for NovaCompute resource-agent
+
+  Resolves: rhbz#1229383
 
 * Thu Feb 5 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.3
 - Support for redis resource-agent
