@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	40%{?dist}.4
+Release:	40%{?dist}.6
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -102,6 +102,8 @@ Patch57:	bz1118029-iscsi-remove-write-back.patch
 Patch58:	rabbitmq-cluster.patch
 Patch59:	bz1189187-redis-agent.patch
 Patch60:	NovaCompute.patch
+Patch61:	bz1214360-NovaCompute-update1.patch
+Patch62:	bz1170376-galera-no-readonly.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -250,6 +252,8 @@ exit 1
 %patch58 -p1
 %patch59 -p1
 %patch60 -p1
+%patch61 -p1
+%patch62 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -263,6 +267,7 @@ chmod 755 heartbeat/docker
 chmod 755 heartbeat/rabbitmq-cluster
 chmod 755 heartbeat/redis
 chmod 755 heartbeat/NovaCompute
+chmod 755 heartbeat/NovaEvacuate
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -496,6 +501,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+
+* Mon Jul 13 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.6
+- Improve galera resource-agent to not require use of read-only
+  mode to retrieve last known write sequence number.
+
+  Resolves: rhbz#1242339
+
+* Mon Jul 6 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.5
+- NovaCompute and NovaEvacuate updates
+
+  Resolves: rhbz#1238716
 
 * Thu Jun 11 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.4
 - Support for NovaCompute resource-agent
