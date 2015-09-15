@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	40%{?dist}.6
+Release:	40%{?dist}.9
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -104,6 +104,8 @@ Patch59:	bz1189187-redis-agent.patch
 Patch60:	NovaCompute.patch
 Patch61:	bz1214360-NovaCompute-update1.patch
 Patch62:	bz1170376-galera-no-readonly.patch
+Patch63:	bz1231032-redis-update.patch
+Patch64:	bz1259595-redis-client-passwd-support.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -254,6 +256,8 @@ exit 1
 %patch60 -p1
 %patch61 -p1
 %patch62 -p1
+%patch63 -p1
+%patch64 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -501,6 +505,20 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 
 %changelog
+* Mon Sep  7 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-40.9
+- Fix redis client password regexp
+
+  Resolves: rhbz#1259595
+
+* Thu Sep  3 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-40.8
+- Add support redis client password authentication
+
+  Resolves: rhbz#1259595
+
+* Tue Aug 04 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.7
+- Fix redis failure to start when db is 0 bytes.
+
+  Resolves: rhbz#1250073
 
 * Mon Jul 13 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.6
 - Improve galera resource-agent to not require use of read-only
