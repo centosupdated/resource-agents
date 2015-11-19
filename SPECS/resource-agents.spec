@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	40%{?dist}.9
+Release:	54%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -101,11 +101,30 @@ Patch56:	bz1135026-docker-handle-invalid-monitor-cmd.patch
 Patch57:	bz1118029-iscsi-remove-write-back.patch
 Patch58:	rabbitmq-cluster.patch
 Patch59:	bz1189187-redis-agent.patch
-Patch60:	NovaCompute.patch
-Patch61:	bz1214360-NovaCompute-update1.patch
-Patch62:	bz1170376-galera-no-readonly.patch
-Patch63:	bz1231032-redis-update.patch
-Patch64:	bz1259595-redis-client-passwd-support.patch
+Patch60:	bz1170376-galera-no-readonly.patch
+Patch61:	bz1198681-clvm-activate-vgs-option.patch
+Patch62:	bz1200756-ipsrcaddr-misconfig.patch
+Patch63:	bz773399-netmast-error.patch
+Patch64:	bz1059988-db2-support.patch
+Patch65:	bz1077888-ctdb-updates.patch
+Patch66:	bz1171162-clvmd-opt-fix.patch
+Patch67:	bz1183136-nginx-support.patch
+Patch68:	bz1213971-ethmon-opt.patch
+Patch69:	nfs-fixes-update.patch
+Patch70:	bz1160365-iface-vlan.patch.patch
+Patch71:	bz1214781-lvm-partial-activation-fix.patch.patch
+Patch72:	bz1223615-apache-includes-fix.patch.patch
+Patch73:	NovaCompute.patch
+Patch74:	bz1214360-NovaCompute-update1.patch.patch
+Patch75:	bz1227293-dhcpd-chroot-fix.patch.patch
+Patch76:	bz1231032-redis-update.patch.patch
+Patch77:	bz1232376-oracle-agent-update.diff
+Patch78:	bz1168251-SAPHana-agents.patch
+Patch79:	bz1168251-SAPHana-agents-update.patch
+Patch80:	bz1168251-SAPHana-agents-update2.patch
+Patch81:	bz1168251-SAPHana-agents-update3.patch
+Patch82:	bz1168251-SAPHana-agents_update4.patch
+Patch83:	bz1251484-redis-client-passwd-support.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -187,6 +206,23 @@ The SAP resource agents and connector script interface with
 Pacemaker to allow SAP instances to be managed in a cluster
 environment.
 
+%ifarch x86_64
+%package sap-hana
+License:      GPLv2+
+Summary:      SAP HANA cluster resource agents
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:     %{name} = %{version}-%{release}
+Requires:	perl
+
+%description sap-hana
+The SAP HANA resource agents interface with  Pacemaker to allow
+SAP instances to be managed in a cluster environment.
+%endif
+
 %prep
 %if 0%{?suse_version} == 0 && 0%{?fedora} == 0 && 0%{?centos_version} == 0 && 0%{?rhel} == 0
 %{error:Unable to determine the distribution/version. This is generally caused by missing /etc/rpm/macros.dist. Please install the correct build packages or define the required macros manually.}
@@ -258,6 +294,25 @@ exit 1
 %patch62 -p1
 %patch63 -p1
 %patch64 -p1
+%patch65 -p1
+%patch66 -p1
+%patch67 -p1
+%patch68 -p1
+%patch69 -p1
+%patch70 -p1
+%patch71 -p1
+%patch72 -p1
+%patch73 -p1
+%patch74 -p1
+%patch75 -p1
+%patch76 -p1
+%patch77 -p1
+%patch78 -p1
+%patch79 -p1
+%patch80 -p1
+%patch81 -p1
+%patch82 -p1
+%patch83 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -270,8 +325,11 @@ chmod 755 heartbeat/nfsnotify
 chmod 755 heartbeat/docker
 chmod 755 heartbeat/rabbitmq-cluster
 chmod 755 heartbeat/redis
+chmod 755 heartbeat/iface-vlan
 chmod 755 heartbeat/NovaCompute
 chmod 755 heartbeat/NovaEvacuate
+chmod 755 heartbeat/SAPHana
+chmod 755 heartbeat/SAPHanaTopology
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -374,6 +432,7 @@ rm -rf %{buildroot}
 # Supported, but in another sub package
 ###
 %exclude %{_sbindir}/sap_redhat_cluster_connector
+%exclude %{_sbindir}/show_SAPHanaSR_attributes
 %exclude /usr/lib/ocf/resource.d/heartbeat/SAP*
 %exclude /usr/lib/ocf/lib/heartbeat/sap*
 %exclude %{_mandir}/man7/*SAP*
@@ -403,7 +462,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/Xen
 %exclude /usr/lib/ocf/resource.d/heartbeat/anything
 %exclude /usr/lib/ocf/resource.d/heartbeat/asterisk
-%exclude /usr/lib/ocf/resource.d/heartbeat/db2
 %exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
 %exclude /usr/lib/ocf/resource.d/heartbeat/fio
 %exclude /usr/lib/ocf/resource.d/heartbeat/ids
@@ -411,8 +469,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/jboss
 %exclude /usr/lib/ocf/resource.d/heartbeat/ldirectord
 %exclude /usr/lib/ocf/resource.d/heartbeat/lxc
-%exclude /usr/lib/ocf/resource.d/heartbeat/oracle
-%exclude /usr/lib/ocf/resource.d/heartbeat/oralsnr
 %exclude /usr/lib/ocf/resource.d/heartbeat/pingd
 %exclude /usr/lib/ocf/resource.d/heartbeat/portblock
 %exclude /usr/lib/ocf/resource.d/heartbeat/pound
@@ -424,7 +480,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/vmware
 %exclude /usr/lib/ocf/resource.d/heartbeat/zabbixserver
 %exclude /usr/lib/ocf/resource.d/heartbeat/mysql-proxy
-%exclude /usr/lib/ocf/resource.d/heartbeat/nginx
 %exclude /usr/lib/ocf/resource.d/heartbeat/rsyslog
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
@@ -449,15 +504,12 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_Xen.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_anything.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_asterisk.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_db2.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ids.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_iscsi.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_jboss.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_lxc.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_oracle.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_oralsnr.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_portblock.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pound.7.gz
@@ -469,7 +521,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_vmware.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_zabbixserver.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_nginx.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_rsyslog.7.gz
 
 ###
@@ -503,43 +554,111 @@ ccs_update_schema > /dev/null 2>&1 ||:
 /usr/lib/ocf/resource.d/heartbeat/SAP*
 /usr/lib/ocf/lib/heartbeat/sap*
 %{_mandir}/man7/*SAP*
+%exclude %{_mandir}/man7/*SAPHana*
+%exclude /usr/lib/ocf/resource.d/heartbeat/SAPHana*
+
+%ifarch x86_64
+%files sap-hana
+%defattr(-,root,root)
+/usr/lib/ocf/resource.d/heartbeat/SAPHana*
+%{_mandir}/man7/*SAPHana*
+%endif
 
 %changelog
-* Mon Sep  7 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-40.9
+* Mon Sep  7 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-54
 - Fix redis client password regexp
+  Resolves: rhbz#1251484
 
-  Resolves: rhbz#1259595
-
-* Thu Sep  3 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-40.8
+* Thu Sep  3 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-53
 - Add support redis client password authentication
+  Resolves: rhbz#1251484
 
-  Resolves: rhbz#1259595
+* Thu Jul 23 2015 David Vossel <dvossel@redhat.com> - 3.9.5-52
+- Only build SAP hana packages for x86_64
 
-* Tue Aug 04 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.7
-- Fix redis failure to start when db is 0 bytes.
+  Resolves: rhbz#1244827
 
-  Resolves: rhbz#1250073
+* Thu Jul 23 2015 David Vossel <dvossel@redhat.com> - 3.9.5-51
+- Properly include SAP hana packages in correct subpackage.
 
-* Mon Jul 13 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.6
+  Resolves: rhbz#1244827
+
+* Thu Jul 23 2015 David Vossel <dvossel@redhat.com> - 3.9.5-50
+- Sync SAP Hana agents with upstream
+
+  Resolves: rhbz#1244827
+
+* Wed Jul 22 2015 David Vossel <dvossel@redhat.com> - 3.9.5-49
+- Place SAP Hana agents in sap-hana subpackage
+
+  Resolves: rhbz#1244827
+
+* Wed Jul 10 2015 David Vossel <dvossel@redhat.com> - 3.9.5-48
+- add support for oracle resource agents
+
+  Resolves: rhbz#1232376
+
+* Thu Jun 25 2015 David Vossel <dvossel@redhat.com> - 3.9.5-47
+- NovaCompute and NovaEvacuate updates
+- dhcpd chroot fix
+- redis 0byte error fix
+
+  Resolves: rhbz#1214360
+  Resolves: rhbz#1227293
+  Resolves: rhbz#1231032
+
+* Thu Jun 25 2015 David Vossel <dvossel@redhat.com> - 3.9.5-46
+- iface-vlan agent
+- Allow partial activation when physical volumes are missing.
+- Properly handle 'includes' during apache config parsing
+- Support for NovaCompute resource-agent
+
+  Resolves: rhbz#1160365
+  Resolves: rhbz#1214781
+  Resolves: rhbz#1223615
+  Resolves: rhbz#1214360
+
+* Wed Apr 29 2015 David Vossel <dvossel@redhat.com> - 3.9.5-45
+- Fix clvmd usage of daemon_options
+- Use better default nfsserver start timeouts
+- Make nfsserver preserve options in /etc/sysconfig/nfs
+- Add link_status_only option to ethmonitor agent
+- Add support for nginx agent
+- Add support for db2 agent
+- CTDB agent updates
+
+  Resolves: rhbz#1171162
+  Resolves: rhbz#1173193
+  Resolves: rhbz#1182787
+  Resolves: rhbz#1213971
+  Resolves: rhbz#1183136
+  Resolves: rhbz#1059988
+  Resolves: rhbz#1077888
+
+* Tue Apr 28 2015 David Vossel <dvossel@redhat.com> - 3.9.5-44
+- For IPsrcaddr, properly handle misconfiguration in a way that
+  doesn't result in fencing.
+- Return exit reason for invalid netmask in IPaddr2
+
+  Resolves: rhbz#1200756
+  Resolves: rhbz#773399
+
+* Mon Apr 27 2015 David Vossel <dvossel@redhat.com> - 3.9.5-43
+- Add activate_vgs option to clvmd to control activating volume
+  groups
+
+  Resolves: rhbz#1198681
+
+* Thu Apr 23 2015 David Vossel <dvossel@redhat.com> - 3.9.5-42
 - Improve galera resource-agent to not require use of read-only
   mode to retrieve last known write sequence number.
 
-  Resolves: rhbz#1242339
+  Resolves: rhbz#1170376
 
-* Mon Jul 6 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.5
-- NovaCompute and NovaEvacuate updates
-
-  Resolves: rhbz#1238716
-
-* Thu Jun 11 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.4
-- Support for NovaCompute resource-agent
-
-  Resolves: rhbz#1229383
-
-* Thu Feb 5 2015 David Vossel <dvossel@redhat.com> - 3.9.5-40.3
+* Thu Feb 5 2015 David Vossel <dvossel@redhat.com> - 3.9.5-41
 - Support for redis resource-agent
 
-  Resolves: rhbz#1201002
+  Resolves: rhbz#1189187
 
 * Mon Jan 26 2015 David Vossel <dvossel@redhat.com> - 3.9.5-20.2
 - Support for rabbitmq-cluster resource-agent
