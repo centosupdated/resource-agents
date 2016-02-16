@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.1
+Release:	54%{?dist}.6
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -126,6 +126,11 @@ Patch81:	bz1168251-SAPHana-agents-update3.patch
 Patch82:	bz1168251-SAPHana-agents_update4.patch
 Patch83:	bz1251484-redis-client-passwd-support.patch
 Patch84:	bz1283877-virtualdomain-may-remove-config-file.patch
+Patch85:	bz1293355-novacompute-novaevacuate-fix-evacute-typo.patch
+Patch86:	bz1304019-novaevacuate-invoke-off-action.patch
+Patch87:	bz1304370-nfsserver-fix-systemd-status-detection.patch
+Patch88:	bz1304711-galera-custom-host-port.patch
+Patch89:	bz1304811-replace-novacompute-with-nova-compute-wait.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -315,6 +320,11 @@ exit 1
 %patch82 -p1
 %patch83 -p1
 %patch84 -p1
+%patch85 -p1
+%patch86 -p1
+%patch87 -p1
+%patch88 -p1
+%patch89 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -328,7 +338,7 @@ chmod 755 heartbeat/docker
 chmod 755 heartbeat/rabbitmq-cluster
 chmod 755 heartbeat/redis
 chmod 755 heartbeat/iface-vlan
-chmod 755 heartbeat/NovaCompute
+chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
 chmod 755 heartbeat/SAPHana
 chmod 755 heartbeat/SAPHanaTopology
@@ -567,6 +577,25 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Feb  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.6
+- nfsserver: fix systemd status detection
+- Replace NovaCompute with nova-compute-wait which lets systemd
+  manage the nova-compute process
+
+  Resolves: rhbz#1304370
+  Resolves: rhbz#1304811
+
+* Thu Feb  4 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.4
+- NovaEvacuate: invoke off action
+- galera: add custom host/port support
+
+  Resolves: rhbz#1304019
+  Resolves: rhbz#1304711
+
+* Wed Jan 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.3
+- NovaCompute/NovaEvacuate: Fix 'evacute' typo
+  Resolves: rhbz#1293355
+
 * Fri Nov 20 2015 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.1
 - Fix VirtualDomain may remove config file
   Resolves: rhbz#1283877
