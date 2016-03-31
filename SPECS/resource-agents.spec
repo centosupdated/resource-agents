@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.6
+Release:	54%{?dist}.8
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -131,6 +131,8 @@ Patch86:	bz1304019-novaevacuate-invoke-off-action.patch
 Patch87:	bz1304370-nfsserver-fix-systemd-status-detection.patch
 Patch88:	bz1304711-galera-custom-host-port.patch
 Patch89:	bz1304811-replace-novacompute-with-nova-compute-wait.patch
+Patch90:	bz1311180-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
+Patch91:	bz1316633-backup-and-restore-rabbitmq-users-during-resource-re.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -325,6 +327,8 @@ exit 1
 %patch87 -p1
 %patch88 -p1
 %patch89 -p1
+%patch90 -p1
+%patch91 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -577,6 +581,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Mar 11 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.8
+- rabbitmq-cluster: keep users during resource reload
+
+  Resolves: rhbz#1316633
+
+* Tue Feb 23 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.7
+- rabbitmq-cluster: fix to forget stopped cluster nodes
+
+  Resolves: rhbz#1311180
+
 * Fri Feb  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.6
 - nfsserver: fix systemd status detection
 - Replace NovaCompute with nova-compute-wait which lets systemd
