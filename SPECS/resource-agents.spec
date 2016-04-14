@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.8
+Release:	54%{?dist}.9
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -133,6 +133,9 @@ Patch88:	bz1304711-galera-custom-host-port.patch
 Patch89:	bz1304811-replace-novacompute-with-nova-compute-wait.patch
 Patch90:	bz1311180-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
 Patch91:	bz1316633-backup-and-restore-rabbitmq-users-during-resource-re.patch
+Patch92:	bz1318744-galera-crash-recovery.patch
+Patch93:	bz1318744-galera-heuristic-recovered.patch
+Patch94:	bz1318744-galera-no-grastate.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -329,6 +332,9 @@ exit 1
 %patch89 -p1
 %patch90 -p1
 %patch91 -p1
+%patch92 -p1
+%patch93 -p1
+%patch94 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -581,6 +587,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Mar 17 2016 Damien Ciabrini <dciabrin@redhat.com> - 3.9.5-54.9
+- galera: recover blocked nodes with --tc-heuristics-recover
+
+  Resolves: rhbz#1318744
+
 * Fri Mar 11 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.8
 - rabbitmq-cluster: keep users during resource reload
 
