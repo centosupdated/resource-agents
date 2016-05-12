@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.9
+Release:	54%{?dist}.10
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -136,6 +136,7 @@ Patch91:	bz1316633-backup-and-restore-rabbitmq-users-during-resource-re.patch
 Patch92:	bz1318744-galera-crash-recovery.patch
 Patch93:	bz1318744-galera-heuristic-recovered.patch
 Patch94:	bz1318744-galera-no-grastate.patch
+Patch95:	bz1332435-nfsserver-var-lib-nfs-fix.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -335,6 +336,7 @@ exit 1
 %patch92 -p1
 %patch93 -p1
 %patch94 -p1
+%patch95 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -587,6 +589,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue May  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.10
+- nfsserver: fix nfs-idmapd fails to start due to var-lib-nfs-rpc_pipefs.mount being active
+
+  Resolves: rhbz#1332435
+
 * Thu Mar 17 2016 Damien Ciabrini <dciabrin@redhat.com> - 3.9.5-54.9
 - galera: recover blocked nodes with --tc-heuristics-recover
 
