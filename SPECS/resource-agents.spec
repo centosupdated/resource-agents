@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.10
+Release:	54%{?dist}.16
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -137,6 +137,13 @@ Patch92:	bz1318744-galera-crash-recovery.patch
 Patch93:	bz1318744-galera-heuristic-recovered.patch
 Patch94:	bz1318744-galera-no-grastate.patch
 Patch95:	bz1332435-nfsserver-var-lib-nfs-fix.patch
+Patch96:	bz1344225-garbd-Introduces-garbd-resource-agent.patch
+Patch97:	bz1344228-rabbitmq-cluster-return-code-69-not-running.patch
+Patch98:	bz1347536-saphana-mcos-support.patch
+Patch99:	bz1351446-1-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch100:	bz1351446-2-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch101:	bz1351446-3-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch102:	bz1351446-4-rabbitmq-automatic-cluster-recovery.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -202,6 +209,7 @@ A set of scripts to interface with several services to operate in a
 High Availability environment for both Pacemaker and rgmanager
 service managers.
 
+%ifarch x86_64
 %package sap
 License:      GPLv2+
 Summary:      SAP cluster resource agents and connector script
@@ -217,6 +225,7 @@ Requires:	perl
 The SAP resource agents and connector script interface with 
 Pacemaker to allow SAP instances to be managed in a cluster
 environment.
+%endif
 
 %ifarch x86_64
 %package sap-hana
@@ -337,6 +346,13 @@ exit 1
 %patch93 -p1
 %patch94 -p1
 %patch95 -p1
+%patch96 -p1 -F2
+%patch97 -p1
+%patch98 -p1
+%patch99 -p1
+%patch100 -p1
+%patch101 -p1 -F2
+%patch102 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -344,6 +360,7 @@ if [ ! -f configure ]; then
 fi
 
 chmod 755 heartbeat/galera
+chmod 755 heartbeat/garbd
 chmod 755 heartbeat/mysql-common.sh
 chmod 755 heartbeat/nfsnotify
 chmod 755 heartbeat/docker
@@ -572,6 +589,7 @@ rm -rf %{buildroot}
 ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
+%ifarch x86_64
 %files sap
 %defattr(-,root,root)
 %{_sbindir}/sap_redhat_cluster_connector
@@ -580,6 +598,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*SAP*
 %exclude %{_mandir}/man7/*SAPHana*
 %exclude /usr/lib/ocf/resource.d/heartbeat/SAPHana*
+%endif
 
 %ifarch x86_64
 %files sap-hana
@@ -589,6 +608,31 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Jul 27 2016 Andrew Beekhof <abeekhof@redhat.com> - 3.9.5-54.16
+- rabbit: Allow automatic cluster recovery before forcing it
+
+  Resolves: rhbz#1351446
+
+* Tue Jul  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.15
+- rabbitmq-cluster: add return codes for not running
+
+  Resolves: rhbz#1344228
+
+* Thu Jun 30 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.14
+- rabbitmq-cluster: support dump/restore users for RabbitMQ v. 3.6.x
+
+  Resolves: rhbz#1351446
+
+* Fri Jun 17 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.13
+- SAP HANA: add Multiple Components One System (MCOS) support
+
+  Resolves: rhbz#1347536
+
+* Thu Jun  9 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.12
+- garbd: Introduces garbd resource-agent
+
+  Resolves: rhbz#1344225
+
 * Tue May  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.10
 - nfsserver: fix nfs-idmapd fails to start due to var-lib-nfs-rpc_pipefs.mount being active
 
@@ -660,7 +704,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
   Resolves: rhbz#1244827
 
-* Wed Jul 10 2015 David Vossel <dvossel@redhat.com> - 3.9.5-48
+* Fri Jul 10 2015 David Vossel <dvossel@redhat.com> - 3.9.5-48
 - add support for oracle resource agents
 
   Resolves: rhbz#1232376
@@ -779,7 +823,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1116166
   Resolves: rhbz#1128933
 
-* Tue Sep 17 2014 David Vossel <dvossel@redhat.com> - 3.9.5-32
+* Wed Sep 17 2014 David Vossel <dvossel@redhat.com> - 3.9.5-32
 - Fixes iSCSILogicalUnit syntax error
 - Fixes mysql stop operation when db storage is unavailable
 
@@ -1000,7 +1044,7 @@ Resolves: rhbz# 773395
 * Thu Jul 05 2012 Chris Feist <cfeist@redhat.com> - 3.9.2-3.4
 - Fix location of lvm (change from /sbin to /usr/sbin)
 
-* Tue Apr 04 2012 Jon Ciesla <limburgher@gmail.com> - 3.9.2-3.3
+* Wed Apr 04 2012 Jon Ciesla <limburgher@gmail.com> - 3.9.2-3.3
 - Rebuilt to fix rawhide dependency issues (caused by move of fsck from
   /sbin to /usr/sbin).
 
