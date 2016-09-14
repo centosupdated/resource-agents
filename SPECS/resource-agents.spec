@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.16
+Release:	54%{?dist}.17
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -128,7 +128,7 @@ Patch83:	bz1251484-redis-client-passwd-support.patch
 Patch84:	bz1283877-virtualdomain-may-remove-config-file.patch
 Patch85:	bz1293355-novacompute-novaevacuate-fix-evacute-typo.patch
 Patch86:	bz1304019-novaevacuate-invoke-off-action.patch
-Patch87:	bz1304370-nfsserver-fix-systemd-status-detection.patch
+Patch87:	bz1304370-1-nfsserver-fix-systemd-status-detection.patch
 Patch88:	bz1304711-galera-custom-host-port.patch
 Patch89:	bz1304811-replace-novacompute-with-nova-compute-wait.patch
 Patch90:	bz1311180-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
@@ -144,6 +144,7 @@ Patch99:	bz1351446-1-rabbitmq-cluster-dump-restore-users-3.6.x.patch
 Patch100:	bz1351446-2-rabbitmq-cluster-dump-restore-users-3.6.x.patch
 Patch101:	bz1351446-3-rabbitmq-cluster-dump-restore-users-3.6.x.patch
 Patch102:	bz1351446-4-rabbitmq-automatic-cluster-recovery.patch
+Patch103:	bz1304370-2-nfsserver-fix-systemd-status-detection.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -353,6 +354,7 @@ exit 1
 %patch100 -p1
 %patch101 -p1 -F2
 %patch102 -p1
+%patch103 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -608,6 +610,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Aug 26 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.17
+- nfsserver: fix monitor issues causing NFS to start on "debug-monitor"
+  and "resource cleanup"
+
+  Resolves: rhbz#1370385
+
 * Wed Jul 27 2016 Andrew Beekhof <abeekhof@redhat.com> - 3.9.5-54.16
 - rabbit: Allow automatic cluster recovery before forcing it
 
