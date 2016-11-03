@@ -21,7 +21,7 @@ diff -uNr a/heartbeat/nfsserver b/heartbeat/nfsserver
 +
 +	if nfs_exec status var-lib-nfs-rpc_pipefs.mount; then
 +		ocf_log debug "/var/lib/nfs/rpc_pipefs already mounted. Unmounting in preparation to bind mount nfs dir"
-+		systemctl stop var-lib-nfs-rpc_pipefs.mount
++		nfs_exec stop var-lib-nfs-rpc_pipefs.mount
 +	fi
 +
  	mount --bind $fp /var/lib/nfs

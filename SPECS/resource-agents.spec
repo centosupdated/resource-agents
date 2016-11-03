@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	54%{?dist}.17
+Release:	82%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -125,26 +125,49 @@ Patch80:	bz1168251-SAPHana-agents-update2.patch
 Patch81:	bz1168251-SAPHana-agents-update3.patch
 Patch82:	bz1168251-SAPHana-agents_update4.patch
 Patch83:	bz1251484-redis-client-passwd-support.patch
-Patch84:	bz1283877-virtualdomain-may-remove-config-file.patch
-Patch85:	bz1293355-novacompute-novaevacuate-fix-evacute-typo.patch
-Patch86:	bz1304019-novaevacuate-invoke-off-action.patch
-Patch87:	bz1304370-1-nfsserver-fix-systemd-status-detection.patch
-Patch88:	bz1304711-galera-custom-host-port.patch
-Patch89:	bz1304811-replace-novacompute-with-nova-compute-wait.patch
-Patch90:	bz1311180-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
-Patch91:	bz1316633-backup-and-restore-rabbitmq-users-during-resource-re.patch
-Patch92:	bz1318744-galera-crash-recovery.patch
-Patch93:	bz1318744-galera-heuristic-recovered.patch
-Patch94:	bz1318744-galera-no-grastate.patch
-Patch95:	bz1332435-nfsserver-var-lib-nfs-fix.patch
-Patch96:	bz1344225-garbd-Introduces-garbd-resource-agent.patch
-Patch97:	bz1344228-rabbitmq-cluster-return-code-69-not-running.patch
-Patch98:	bz1347536-saphana-mcos-support.patch
-Patch99:	bz1351446-1-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch100:	bz1351446-2-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch101:	bz1351446-3-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch102:	bz1351446-4-rabbitmq-automatic-cluster-recovery.patch
-Patch103:	bz1304370-2-nfsserver-fix-systemd-status-detection.patch
+Patch84:	bz1282723-novacompute-novaevacuate-fix-evacute-typo.patch
+Patch85:	bz1287303-novaevacuate-invoke-off-action.patch
+Patch86:	bz1126073-1-nfsserver-fix-systemd-status-detection.patch
+Patch87:	bz1299404-galera-custom-host-port.patch
+Patch88:	bz1247303-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
+Patch89:	bz1249430-1-tomcat-fix-selinux-enforced.patch
+Patch90:	bz1250728-send_arp-fix-buffer-overflow-on-infiniband.patch
+Patch91:	bz1263348-mysql-tmpfile-leak.patch
+Patch92:	bz1242181-virtualdomain-migrate_options.patch
+Patch93:	bz1242558-virtualdomain-may-remove-config-file.patch
+Patch94:	bz1301189-virtualdomain-fix-locale.patch
+Patch95:	bz1276699-ipaddr2-use-ipv6-dad-for-collision-detection.patch
+Patch96:	bz1212632-nagios.patch
+Patch97:	bz1303803-Backup-and-restore-rabbitmq-users-during-resource-re.patch
+Patch98:	bz1265527-sap_redhat_cluster_connector-hostnames-with-dash.patch
+Patch99:	bz1287314-novaevacuate-simplify-nova-check.patch
+Patch100:	bz1303037-1-portblock.patch
+Patch101:	bz1284526-galera-crash-recovery.patch
+Patch102:	bz1284526-galera-heuristic-recovered.patch
+Patch103:	bz1284526-galera-no-grastate.patch
+Patch104:	bz1289107-saphana-mcos-support.patch
+Patch105:	bz1296406-virtualdomain-migration_speed-migration_downtime.patch
+Patch106:	bz1307160-virtualdomain-fix-unnecessary-error-when-probing-nonexistent-domain.patch
+Patch107:	bz1317578-oralsnr-fails-if-username-is-longer-than-8-chars.patch
+Patch108:	bz1318985-oracle-fix-unable-to-start-because-of-ORA-01081.patch
+Patch109:	bz1325453-nfsserver-var-lib-nfs-fix.patch
+Patch110:	bz1320783-nova-compute-wait-fix-invalid-hostname-issue.patch
+Patch111:	bz1328018-garbd-Introduces-garbd-resource-agent.patch
+Patch112:	bz1337109-tickle_tcp-fix.patch
+Patch113:	bz1337615-nfsserver-rpcpipefs_dir.patch
+Patch114:	bz1337124-mysql-use-replication_port-parameter.patch
+Patch115:	bz1328386-1-oracle-monprofile-container-databases.patch
+Patch116:	bz1342478-rabbitmq-cluster-return-code-69-not-running.patch
+Patch117:	bz1343905-1-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch118:	bz1343905-2-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch119:	bz1343905-3-rabbitmq-cluster-dump-restore-users-3.6.x.patch
+Patch120:	bz1126073-2-nfsserver-fix-systemd-status-detection.patch
+Patch121:	bz1358895-oracle-fix-monprofile.patch
+Patch122:	bz1343905-rabbitmq-automatic-cluster-recovery.patch
+Patch123:	bz1328386-2-oracle-monprofile-container-databases.patch
+Patch124:	bz1328386-3-oracle-monprofile-container-databases.patch
+Patch125:	bz1303037-2-portblock.patch
+Patch126:	bz1249430-2-tomcat-fix-selinux-enforced.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -347,14 +370,37 @@ exit 1
 %patch93 -p1
 %patch94 -p1
 %patch95 -p1
-%patch96 -p1 -F2
+%patch96 -p1
 %patch97 -p1
 %patch98 -p1
 %patch99 -p1
 %patch100 -p1
-%patch101 -p1 -F2
+%patch101 -p1
 %patch102 -p1
 %patch103 -p1
+%patch104 -p1
+%patch105 -p1
+%patch106 -p1
+%patch107 -p1
+%patch108 -p1
+%patch109 -p1
+%patch110 -p1
+%patch111 -p1 -F2
+%patch112 -p1
+%patch113 -p1
+%patch114 -p1
+%patch115 -p1
+%patch116 -p1
+%patch117 -p1
+%patch118 -p1
+%patch119 -p1 -F2
+%patch120 -p1
+%patch121 -p1
+%patch122 -p1
+%patch123 -p1
+%patch124 -p1 -F2
+%patch125 -p1
+%patch126 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -364,6 +410,7 @@ fi
 chmod 755 heartbeat/galera
 chmod 755 heartbeat/garbd
 chmod 755 heartbeat/mysql-common.sh
+chmod 755 heartbeat/nagios
 chmod 755 heartbeat/nfsnotify
 chmod 755 heartbeat/docker
 chmod 755 heartbeat/rabbitmq-cluster
@@ -513,7 +560,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/ldirectord
 %exclude /usr/lib/ocf/resource.d/heartbeat/lxc
 %exclude /usr/lib/ocf/resource.d/heartbeat/pingd
-%exclude /usr/lib/ocf/resource.d/heartbeat/portblock
 %exclude /usr/lib/ocf/resource.d/heartbeat/pound
 %exclude /usr/lib/ocf/resource.d/heartbeat/proftpd
 %exclude /usr/lib/ocf/resource.d/heartbeat/scsi2reservation
@@ -554,7 +600,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_jboss.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_lxc.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_portblock.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pound.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_proftpd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_scsi2reservation.7.gz
@@ -610,79 +655,161 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
-* Fri Aug 26 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.17
-- nfsserver: fix monitor issues causing NFS to start on "debug-monitor"
-  and "resource cleanup"
+* Tue Sep 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82
+- portblock: create tickle_dir if it doesn't exist
+- tomcat: use systemd if available
 
-  Resolves: rhbz#1370385
+  Resolves: rhbz#1303037
+  Resolves: rhbz#1249430
 
-* Wed Jul 27 2016 Andrew Beekhof <abeekhof@redhat.com> - 3.9.5-54.16
+* Mon Aug 29 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-81
+- oracle: fix issue with C## in monprofile and inform user that
+  monuser must start with C## as well for container databases
+
+  Resolves: rhbz#1328386
+
+* Wed Jul 27 2016 Andrew Beekhof <abeekhof@redhat.com> - 3.9.5-80
 - rabbit: Allow automatic cluster recovery before forcing it
 
-  Resolves: rhbz#1351446
+  Resolves: rhbz#1343905
 
-* Tue Jul  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.15
+* Fri Jul 22 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-79
+- oracle: use monprofile parameter
+
+  Resolves: rhbz#1358895
+
+* Thu Jul 21 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-78
+- nfsserver: fix monitor issues causing NFS to start on
+  "debug-monitor" and "resource cleanup"
+- nfsserver: remove "up to 10 tries" on start to avoid issues with
+  some services taking longer to start
+- nfsserver: stop rpc-gssd to allow unmounting of "rpcpipefs_dir"
+
+  Resolves: rhbz#1356866
+  Resolves: rhbz#1126073
+  Resolves: rhbz#1346733
+
+* Tue Jul  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-77
 - rabbitmq-cluster: add return codes for not running
 
-  Resolves: rhbz#1344228
+  Resolves: rhbz#1342478
 
-* Thu Jun 30 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.14
+* Fri Jun 24 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-76
 - rabbitmq-cluster: support dump/restore users for RabbitMQ v. 3.6.x
 
-  Resolves: rhbz#1351446
+  Resolves: rhbz#1343905
 
-* Fri Jun 17 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.13
-- SAP HANA: add Multiple Components One System (MCOS) support
+* Mon Jun  6 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-73
+- portblock: fix tickle_tcp bug
+- nfsserver: use rpcpipefs_dir variable
+- mysql: use replication_port variable
+- oracle: inform user that monprofile must start with C## for
+  container databases
 
-  Resolves: rhbz#1347536
+  Resolves: rhbz#1337109
+  Resolves: rhbz#1337615
+  Resolves: rhbz#1337124
+  Resolves: rhbz#1328386
 
-* Thu Jun  9 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.12
+* Fri Jun  3 2016 Damien Ciabrini <dciabrin@redhat.com> - 3.9.5-72
 - garbd: Introduces garbd resource-agent
 
-  Resolves: rhbz#1344225
+  Resolves: rhbz#1328018
 
-* Tue May  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.10
-- nfsserver: fix nfs-idmapd fails to start due to var-lib-nfs-rpc_pipefs.mount being active
+* Fri May 13 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-71
+- nova-compute-wait: fix "Invalid Nova host name" issue
 
-  Resolves: rhbz#1332435
+  Resolves: rhbz#1320783
 
-* Thu Mar 17 2016 Damien Ciabrini <dciabrin@redhat.com> - 3.9.5-54.9
+* Tue May  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-70
+- nfsserver: fix nfs-idmapd fails to start due to
+  var-lib-nfs-rpc_pipefs.mount being active
+
+  Resolves: rhbz#1325453
+
+* Tue Apr 26 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-69
+- SAP HANA: add Multiple Components One System (MCOS) support
+- VirtualDomain: add migration_speed and migration_downtime options
+- VirtualDomain: fix unnecessary error when probing nonexistent domain
+- oralsnr: fix status check fail when username is more than 8 characters long
+- oracle: fix unable to start because of ORA-01081
+
+  Resolves: rhbz#1289107
+  Resolves: rhbz#1296406
+  Resolves: rhbz#1307160
+  Resolves: rhbz#1317578
+  Resolves: rhbz#1318985
+
+* Thu Mar 17 2016 Damien Ciabrini <dciabrin@redhat.com> - 3.9.5-68
 - galera: recover blocked nodes with --tc-heuristics-recover
 
-  Resolves: rhbz#1318744
+  Resolves: rhbz#1284526
 
-* Fri Mar 11 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.8
-- rabbitmq-cluster: keep users during resource reload
+* Tue Mar  1 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-67
+- sap_redhat_cluster_connector: add support for hostnames with "-"
+- NovaEvacuate: simplify nova check
+- portblock: new resource agent
 
-  Resolves: rhbz#1316633
+  Resolves: rhbz#1265527
+  Resolves: rhbz#1287314
+  Resolves: rhbz#1303037
 
-* Tue Feb 23 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.7
+* Tue Mar  1 2016 Peter Lemenkov <lemenkov@redhat.com> - 3.9.5-65
+- RabbitMQ: keep users during resource reload (small regression fix)
+
+  Resolves: rhbz#1303803
+
+* Tue Mar  1 2016 Peter Lemenkov <lemenkov@redhat.com> - 3.9.5-64
+- RabbitMQ: keep users during resource reload
+
+  Resolves: rhbz#1303803
+
+* Tue Mar  1 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-63
+- IPaddr2: use IPv6 DAD for collision detection
+- nagios: new resource agent
+
+  Resolves: rhbz#1276699
+  Resolves: rhbz#1212632
+
+* Mon Feb 29 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-62
+- tomcat: fix for SELinux enforced mode
+- send_arp: fix buffer overflow on infiniband devices
+- mysql: fix tmpfile leak
+- VirtualDomain: add migrate_options parameter
+- VirtualDomain: fix issue where config file might get removed
+- VirtualDomain: fix locale in stop and status functions()
+
+  Resolves: rhbz#1249430
+  Resolves: rhbz#1250728
+  Resolves: rhbz#1263348
+  Resolves: rhbz#1242181
+  Resolves: rhbz#1242558
+  Resolves: rhbz#1301189
+
+* Mon Feb 22 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-60
 - rabbitmq-cluster: fix to forget stopped cluster nodes
-
-  Resolves: rhbz#1311180
-
-* Fri Feb  5 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.6
 - nfsserver: fix systemd status detection
+
+  Resolves: rhbz#1247303
+  Resolves: rhbz#1126073
+
+* Wed Feb  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-57
 - Replace NovaCompute with nova-compute-wait which lets systemd
   manage the nova-compute process
 
-  Resolves: rhbz#1304370
-  Resolves: rhbz#1304811
+  Resolves: rhbz#1304011
 
-* Thu Feb  4 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.4
-- NovaEvacuate: invoke off action
+* Wed Feb  3 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-56
 - galera: add custom host/port support
 
-  Resolves: rhbz#1304019
-  Resolves: rhbz#1304711
+  Resolves: rhbz#1299404
 
-* Wed Jan 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.3
+* Tue Feb  2 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-55
 - NovaCompute/NovaEvacuate: Fix 'evacute' typo
-  Resolves: rhbz#1293355
+- NovaEvacuate invoke off action
 
-* Fri Nov 20 2015 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-54.1
-- Fix VirtualDomain may remove config file
-  Resolves: rhbz#1283877
+  Resolves: rhbz#1282723
+  Resolves: rhbz#1287303
 
 * Mon Sep  7 2015 Fabio M. Di Nitto <fdinitto@redhat.com> - 3.9.5-54
 - Fix redis client password regexp
@@ -1049,10 +1176,10 @@ Resolves: rhbz# 773395
 * Sat Jul 21 2012 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 3.9.2-3.5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_18_Mass_Rebuild
 
-* Thu Jul 05 2012 Chris Feist <cfeist@redhat.com> - 3.9.2-3.4
+* Thu Jul  5 2012 Chris Feist <cfeist@redhat.com> - 3.9.2-3.4
 - Fix location of lvm (change from /sbin to /usr/sbin)
 
-* Wed Apr 04 2012 Jon Ciesla <limburgher@gmail.com> - 3.9.2-3.3
+* Wed Apr  4 2012 Jon Ciesla <limburgher@gmail.com> - 3.9.2-3.3
 - Rebuilt to fix rawhide dependency issues (caused by move of fsck from
   /sbin to /usr/sbin).
 

@@ -1,6 +1,6 @@
 diff -uNr a/doc/man/Makefile.am b/doc/man/Makefile.am
---- a/doc/man/Makefile.am	2016-01-13 09:03:39.443177797 +0100
-+++ b/doc/man/Makefile.am	2016-01-13 09:12:15.932795618 +0100
+--- a/doc/man/Makefile.am	2016-02-02 14:49:34.546698286 +0100
++++ b/doc/man/Makefile.am	2016-02-02 14:50:29.893979453 +0100
 @@ -73,7 +73,7 @@
                            ocf_heartbeat_MailTo.7 \
                            ocf_heartbeat_ManageRAID.7 \
@@ -11,8 +11,8 @@ diff -uNr a/doc/man/Makefile.am b/doc/man/Makefile.am
                            ocf_heartbeat_Pure-FTPd.7 \
                            ocf_heartbeat_Raid1.7 \
 diff -uNr a/heartbeat/Makefile.am b/heartbeat/Makefile.am
---- a/heartbeat/Makefile.am	2016-01-13 09:03:39.443177797 +0100
-+++ b/heartbeat/Makefile.am	2016-01-13 09:11:11.085604509 +0100
+--- a/heartbeat/Makefile.am	2016-02-02 14:49:34.546698286 +0100
++++ b/heartbeat/Makefile.am	2016-02-02 14:50:29.894979440 +0100
 @@ -52,7 +52,7 @@
  IPv6addr_LDADD          = -lplumb $(LIBNETLIBS)
  send_ua_LDADD           = $(LIBNETLIBS)
@@ -23,7 +23,7 @@ diff -uNr a/heartbeat/Makefile.am b/heartbeat/Makefile.am
  
  ocf_SCRIPTS	     =  ClusterMon		\
 diff -uNr a/heartbeat/NovaCompute b/heartbeat/NovaCompute
---- a/heartbeat/NovaCompute	2016-01-13 09:03:39.439177858 +0100
+--- a/heartbeat/NovaCompute	2016-02-02 14:49:34.541698351 +0100
 +++ b/heartbeat/NovaCompute	1970-01-01 01:00:00.000000000 +0100
 @@ -1,366 +0,0 @@
 -#!/bin/sh
@@ -187,7 +187,7 @@ diff -uNr a/heartbeat/NovaCompute b/heartbeat/NovaCompute
 -	return $OCF_SUCCESS
 -    fi
 -
--    state=$(attrd_updater -p -n evacuate -N ${NOVA_HOST} | sed -e 's/.*value=//' | tr -d '"' )
+-    state=$(attrd_updater -p -n evacute -N ${NOVA_HOST} | sed -e 's/.*value=//' | tr -d '"' )
 -    if [ "x$state" = x ]; then
 -	: never been fenced
 -
@@ -199,7 +199,7 @@ diff -uNr a/heartbeat/NovaCompute b/heartbeat/NovaCompute
 -    else
 -	ocf_log info "Waiting for pending evacuations from ${NOVA_HOST}"
 -	while [ "x$state" != "xno" ]; do
--	    state=$(attrd_updater -p -n evacuate -N ${NOVA_HOST} | sed -e 's/.*value=//' | tr -d '"' )
+-	    state=$(attrd_updater -p -n evacute -N ${NOVA_HOST} | sed -e 's/.*value=//' | tr -d '"' )
 -	    sleep 5
 -	done
 -
@@ -394,7 +394,7 @@ diff -uNr a/heartbeat/NovaCompute b/heartbeat/NovaCompute
 -exit $rc
 diff -uNr a/heartbeat/nova-compute-wait b/heartbeat/nova-compute-wait
 --- a/heartbeat/nova-compute-wait	1970-01-01 01:00:00.000000000 +0100
-+++ b/heartbeat/nova-compute-wait	2016-01-12 16:09:20.863425170 +0100
++++ b/heartbeat/nova-compute-wait	2016-02-02 14:50:29.894979440 +0100
 @@ -0,0 +1,304 @@
 +#!/bin/sh
 +#
@@ -700,3 +700,29 @@ diff -uNr a/heartbeat/nova-compute-wait b/heartbeat/nova-compute-wait
 +rc=$?
 +ocf_log debug "${OCF_RESOURCE_INSTANCE} $__OCF_ACTION : $rc"
 +exit $rc
+diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
+--- a/heartbeat/NovaEvacuate	2016-02-02 14:49:34.541698351 +0100
++++ b/heartbeat/NovaEvacuate	2016-02-02 14:50:22.768072003 +0100
+@@ -141,7 +141,7 @@
+ }
+ 
+ update_evacuation() {
+-    attrd_updater -p -n evacute -Q -N ${1} -v ${2}
++    attrd_updater -p -n evacuate -Q -N ${1} -v ${2}
+     arc=$?
+     if [ ${arc} != 0 ]; then
+ 	ocf_log warn "Can not set evacuation state of ${1} to ${2}: ${arc}"
+@@ -219,7 +219,12 @@
+ 	return $OCF_NOT_RUNNING
+     fi
+ 
+-    handle_evacuations $(attrd_updater -n evacute -A | tr '="' '  ' | awk '{print $4" "$6}')
++    handle_evacuations $(
++        attrd_updater -n evacuate -A |
++            sed 's/ value=""/ value="no"/' |
++            tr '="' '  ' |
++            awk '{print $4" "$6}'
++    )
+     return $OCF_SUCCESS
+ }
+ 
