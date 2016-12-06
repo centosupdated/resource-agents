@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}
+Release:	82%{?dist}.1
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -168,6 +168,7 @@ Patch123:	bz1328386-2-oracle-monprofile-container-databases.patch
 Patch124:	bz1328386-3-oracle-monprofile-container-databases.patch
 Patch125:	bz1303037-2-portblock.patch
 Patch126:	bz1249430-2-tomcat-fix-selinux-enforced.patch
+Patch127:	bz1391495-nfsserver-keep-options.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -401,6 +402,7 @@ exit 1
 %patch124 -p1 -F2
 %patch125 -p1
 %patch126 -p1
+%patch127 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -655,6 +657,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Nov  4 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.1
+- nfsserver: fix to preserve options in /etc/sysconfig/nfs
+
+  Resolves: rhbz#1391495
+
 * Tue Sep 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82
 - portblock: create tickle_dir if it doesn't exist
 - tomcat: use systemd if available
