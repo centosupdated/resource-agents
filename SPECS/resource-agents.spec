@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}.3
+Release:	82%{?dist}.4
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -172,6 +172,7 @@ Patch127:	bz1391495-nfsserver-keep-options.patch
 Patch128:	bz1394296-redis-fix-selinux-permissions.patch
 Patch129:	bz1400103-redis-notify-clients-of-master-being-demoted.patch
 Patch130:	bz1400103-nova-compute-wait-nova-compute-unfence.patch
+Patch131:	bz1409513-portblock-wait.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -194,31 +195,35 @@ BuildRequires: libnet-devel
 %endif
 
 ## Runtime deps
-## These apply to rgmanager agents only to guarantee agents
-## are functional
-%if %{with rgmanager}
 # system tools shared by several agents
 Requires: /bin/bash /bin/grep /bin/sed /bin/gawk
-Requires: /bin/ps /usr/bin/pkill /bin/hostname
-Requires: /sbin/fuser
-Requires: /sbin/findfs /bin/mount
+Requires: /bin/ps /usr/bin/pkill /bin/hostname /bin/netstat
+Requires: /usr/sbin/fuser /bin/mount
 
-# fs.sh
-Requires: /sbin/quotaon /sbin/quotacheck
+# Filesystem / fs.sh / netfs.sh
 Requires: /sbin/fsck
 Requires: /usr/sbin/fsck.ext2 /usr/sbin/fsck.ext3 /usr/sbin/fsck.ext4
 Requires: /usr/sbin/fsck.xfs
+Requires: /sbin/mount.nfs /sbin/mount.nfs4 /usr/sbin/mount.cifs
 
-# ip.sh
-Requires: /sbin/ip /usr/sbin/ethtool
-Requires: /sbin/rdisc /usr/sbin/arping /bin/ping /bin/ping6
+# IPaddr2
+Requires: /sbin/ip
 
-# lvm.sh
+# LVM / lvm.sh
 Requires: /usr/sbin/lvm
 
-# netfs.sh
-Requires: /sbin/mount.nfs /sbin/mount.nfs4 /usr/sbin/mount.cifs
+# nfsserver / netfs.sh
 Requires: /usr/sbin/rpc.nfsd /sbin/rpc.statd /usr/sbin/rpc.mountd
+
+# rgmanager
+%if %{with rgmanager}
+# ip.sh
+Requires: /usr/sbin/ethtool
+Requires: /sbin/rdisc /usr/sbin/arping /bin/ping /bin/ping6
+
+# nfsexport.sh
+Requires: /sbin/findfs
+Requires: /sbin/quotaon /sbin/quotacheck
 %endif
 
 ## Runtime dependencies required to guarantee heartbeat agents
@@ -409,6 +414,7 @@ exit 1
 %patch128 -p1
 %patch129 -p1
 %patch130 -p1
+%patch131 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -663,6 +669,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Jan  3 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.4
+- portblock: use iptables wait
+- Add netstat dependency
+
+  Resolves: rhbz#1409513
+
 * Wed Nov 30 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.3
 - redis: notify clients of master being demoted
 
