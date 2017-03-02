@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}.4
+Release:	82%{?dist}.6
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -173,6 +173,7 @@ Patch128:	bz1394296-redis-fix-selinux-permissions.patch
 Patch129:	bz1400103-redis-notify-clients-of-master-being-demoted.patch
 Patch130:	bz1400103-nova-compute-wait-nova-compute-unfence.patch
 Patch131:	bz1409513-portblock-wait.patch
+Patch132:	bz1402511-rabbitmq-cluster-reset-mnesia-before-join.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -415,6 +416,7 @@ exit 1
 %patch129 -p1
 %patch130 -p1
 %patch131 -p1
+%patch132 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -669,16 +671,21 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Feb  2 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.6
+- redis: notify clients of master being demoted
+
+  Resolves: rhbz#1400103
+
+* Fri Jan 20 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.5
+- rabbitmq-cluster: reset Mnesia before join
+
+  Resolves: rhbz#1402511
+
 * Tue Jan  3 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.4
 - portblock: use iptables wait
 - Add netstat dependency
 
   Resolves: rhbz#1409513
-
-* Wed Nov 30 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.3
-- redis: notify clients of master being demoted
-
-  Resolves: rhbz#1400103
 
 * Mon Nov 14 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.2
 - redis: fix SELinux permissions
