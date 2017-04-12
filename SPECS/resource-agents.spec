@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}.6
+Release:	82%{?dist}.9
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -174,6 +174,9 @@ Patch129:	bz1400103-redis-notify-clients-of-master-being-demoted.patch
 Patch130:	bz1400103-nova-compute-wait-nova-compute-unfence.patch
 Patch131:	bz1409513-portblock-wait.patch
 Patch132:	bz1402511-rabbitmq-cluster-reset-mnesia-before-join.patch
+Patch133:	bz1423424-1-update-saphana-saphanatopology.patch
+Patch134:	bz1423424-2-update-saphana-saphanatopology.patch
+Patch135:	bz1437122-rabbitmq-cluster-pacemaker-remote.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -417,6 +420,9 @@ exit 1
 %patch130 -p1
 %patch131 -p1
 %patch132 -p1
+%patch133 -p1
+%patch134 -p1
+%patch135 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -671,6 +677,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Apr  4 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.9
+- rabbitmq-cluster: allow to run on Pacemaker remote nodes
+
+  Resolves: rhbz#1437122
+
+* Fri Feb 17 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.7
+- SAPHana/SAPHanaTopology: update to version 0.152.17
+
+  Resolves: rhbz#1423424
+
 * Thu Feb  2 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.6
 - redis: notify clients of master being demoted
 
