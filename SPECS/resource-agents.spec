@@ -32,7 +32,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}.9
+Release:	82%{?dist}.11
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -177,6 +177,10 @@ Patch132:	bz1402511-rabbitmq-cluster-reset-mnesia-before-join.patch
 Patch133:	bz1423424-1-update-saphana-saphanatopology.patch
 Patch134:	bz1423424-2-update-saphana-saphanatopology.patch
 Patch135:	bz1437122-rabbitmq-cluster-pacemaker-remote.patch
+Patch136:	bz1445889-IPaddr2-IPv6-add-preferred_lft-parameter.patch
+Patch137:	bz1451414-1-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch138:	bz1451414-2-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch139:	bz1451414-3-galera-fix-bootstrap-when-cluster-has-no-data.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -423,6 +427,10 @@ exit 1
 %patch133 -p1
 %patch134 -p1
 %patch135 -p1
+%patch136 -p1 -F1
+%patch137 -p1
+%patch138 -p1
+%patch139 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -677,6 +685,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue May 16 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.11
+- galera: fix bootstrap when cluster has no data
+
+  Resolves: rhbz#1451414
+
+* Wed Apr 26 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.10
+- IPaddr2: add "preferred_lft" parameter for IPv6
+
+  Resolves: rhbz#1445889
+
 * Tue Apr  4 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.9
 - rabbitmq-cluster: allow to run on Pacemaker remote nodes
 
