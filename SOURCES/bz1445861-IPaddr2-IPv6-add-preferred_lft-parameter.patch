@@ -23,17 +23,17 @@ index 27b7208..2d2ba2c 100755
  #	OCF_RESKEY_CRM_meta_clone
  #	OCF_RESKEY_CRM_meta_clone_max
 @@ -80,6 +81,7 @@ OCF_RESKEY_arp_count_refresh_default=0
- OCF_RESKEY_arp_count_default=5
  OCF_RESKEY_arp_bg_default=true
  OCF_RESKEY_arp_mac_default="ffffffffffff"
+ OCF_RESKEY_run_arping_default=false
 +OCF_RESKEY_preferred_lft_default="forever"
  
  : ${OCF_RESKEY_lvs_support=${OCF_RESKEY_lvs_support_default}}
  : ${OCF_RESKEY_lvs_ipv6_addrlabel=${OCF_RESKEY_lvs_ipv6_addrlabel_default}}
-@@ -92,6 +94,7 @@
- : ${OCF_RESKEY_arp_count=${OCF_RESKEY_arp_count_default}
+@@ -92,6 +94,7 @@ OCF_RESKEY_run_arping_default=false
  : ${OCF_RESKEY_arp_bg=${OCF_RESKEY_arp_bg_default}}
  : ${OCF_RESKEY_arp_mac=${OCF_RESKEY_arp_mac_default}}
+ : ${OCF_RESKEY_run_arping=${OCF_RESKEY_run_arping_default}}
 +: ${OCF_RESKEY_preferred_lft=${OCF_RESKEY_preferred_lft_default}}
  #######################################################################
  

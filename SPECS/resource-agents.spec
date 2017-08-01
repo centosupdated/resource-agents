@@ -19,6 +19,22 @@
 # use the correct group for each.
 #
 
+## Whether this platform defaults to using systemd as an init system
+## (needs to be evaluated prior to BuildRequires being enumerated and
+## installed as it's intended to conditionally select some of these, and
+## for that there are only few indicators with varying reliability:
+## - presence of systemd-defined macros (when building in a full-fledged
+##   environment, which is not the case with ordinary mock-based builds)
+## - systemd-aware rpm as manifested with the presence of particular
+##   macro (rpm itself will trivially always be present when building)
+## - existence of /usr/lib/os-release file, which is something heavily
+##   propagated by systemd project
+## - when not good enough, there's always a possibility to check
+##   particular distro-specific macros (incl. version comparison)
+%define systemd_native (%{?_unitdir:1}%{?!_unitdir:0}%{nil \
+  } || %{?__transaction_systemd_inhibit:1}%{?!__transaction_systemd_inhibit:0}%{nil \
+  } || %(test -f /usr/lib/os-release; test $? -ne 0; echo $?))
+
 %global upstream_prefix ClusterLabs-resource-agents
 %global upstream_version 5434e96
 
@@ -32,7 +48,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	82%{?dist}.11
+Release:	105%{?dist}
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -168,19 +184,57 @@ Patch123:	bz1328386-2-oracle-monprofile-container-databases.patch
 Patch124:	bz1328386-3-oracle-monprofile-container-databases.patch
 Patch125:	bz1303037-2-portblock.patch
 Patch126:	bz1249430-2-tomcat-fix-selinux-enforced.patch
-Patch127:	bz1391495-nfsserver-keep-options.patch
-Patch128:	bz1394296-redis-fix-selinux-permissions.patch
-Patch129:	bz1400103-redis-notify-clients-of-master-being-demoted.patch
-Patch130:	bz1400103-nova-compute-wait-nova-compute-unfence.patch
-Patch131:	bz1409513-portblock-wait.patch
-Patch132:	bz1402511-rabbitmq-cluster-reset-mnesia-before-join.patch
-Patch133:	bz1423424-1-update-saphana-saphanatopology.patch
-Patch134:	bz1423424-2-update-saphana-saphanatopology.patch
-Patch135:	bz1437122-rabbitmq-cluster-pacemaker-remote.patch
-Patch136:	bz1445889-IPaddr2-IPv6-add-preferred_lft-parameter.patch
-Patch137:	bz1451414-1-galera-fix-bootstrap-when-cluster-has-no-data.patch
-Patch138:	bz1451414-2-galera-fix-bootstrap-when-cluster-has-no-data.patch
-Patch139:	bz1451414-3-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch127:	bz1387491-nfsserver-keep-options.patch
+Patch128:	bz1390974-redis-fix-selinux-permissions.patch
+Patch129:	bz1305549-redis-notify-clients-of-master-being-demoted.patch
+Patch130:	bz1305549-nova-compute-wait-nova-compute-unfence.patch
+Patch131:	bz1360768-galera-prevent-promote-after-demote.patch
+Patch132:	bz1376588-iSCSITarget-properly-create-portals-for-lio-t.patch
+Patch133:	bz1384955-nfsserver-dont-stop-rpcbind.patch
+Patch134:	bz1387363-Filesystem-submount-check.patch
+Patch135:	bz1388854-delay-change-startdelay.patch
+Patch136:	bz1391470-galera-last-commit-fix-for-mariadb-10.1.18.patch
+Patch137:	bz1391580-portblock-return-success-on-stop-with-invalid-ip.patch
+Patch138:	bz1402370-portblock-wait.patch
+Patch139:	bz1406152-exportfs-ipv6-fix.patch
+Patch140:	bz1395142-1-update-saphana-saphanatopology.patch
+Patch141:	bz1395142-2-update-saphana-saphanatopology.patch
+Patch142:	bz1260713-1-sapdatabase-process-count-suser.patch
+Patch143:	bz1260713-2-sapdatabase-process-count-suser.patch
+Patch144:	bz1397393-rabbitmq-cluster-reset-mnesia-before-join.patch
+Patch145:	bz1392432-LVM-partial_activation-fix.patch
+Patch146:	bz1159328-LVM-check_writethrough.patch
+Patch147:	bz1359252-clvm-remove-reload-action.patch
+Patch148:	bz1389300-iSCSILogicalUnit-IPv6-support.patch
+Patch149:	bz1400172-IPsrcaddr-fix-duplicate-routes.patch
+Patch150:	bz1420565-pgsql-dont-use-crm_failcount.patch
+Patch151:	bz1427611-ocf_log-use-same-log-format-as-pacemaker.patch
+Patch152:	bz1430304-NodeUtilization.patch
+Patch153:	bz1430385-iSCSILogicalUnit-iSCSITarget-concurrent-safe.patch
+Patch154:	bz1434351-IPaddr2-send-arp-monitor-action.patch
+Patch155:	bz1435171-named-add-support-for-rndc-options.patch
+Patch156:	bz1077888-CTDB-fix-logging.patch
+Patch157:	bz1393189-1-IPaddr2-detect-duplicate-IP.patch
+Patch158:	bz1393189-2-IPaddr2-detect-duplicate-IP.patch
+Patch159:	bz1408656-ethmonitor-monitor-interface-without-ip.patch
+Patch160:	bz1411225-oraasm.patch
+Patch161:	bz1435982-rabbitmq-cluster-pacemaker-remote.patch
+Patch162:	bz1380405-send_arp-usage.patch
+Patch163:	bz1427574-DB2-fix-HADR-DB2-V98-or-later.patch
+Patch164:	bz1342376-rabbitmq-cluster-backup-and-restore-users-policies.patch
+Patch165:	bz1445861-IPaddr2-IPv6-add-preferred_lft-parameter.patch
+Patch166:	bz1316130-systemd-drop-in-clvmd-LVM.patch
+Patch167:	bz1449681-1-saphana-saphanatopology-update-0.152.21.patch
+Patch168:	bz1451097-1-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch169:	bz1451097-2-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch170:	bz1451097-3-galera-fix-bootstrap-when-cluster-has-no-data.patch
+Patch171:	bz1452049-docker-create-directories.patch
+Patch172:	bz1454699-LVM-status-check-for-missing-VG.patch
+Patch173:	bz1451933-LVM-update-metadata-on-start-relocate.patch
+Patch174:	bz1451933-LVM-warn-when-cache-mode-not-writethrough.patch
+Patch175:	bz1449681-2-saphana-saphanatopology-update-0.152.21.patch
+Patch176:	bz1342376-2-rabbitmq-cluster-backup-and-restore-users-policies.patch
+Patch177:	bz1342376-3-rabbitmq-cluster-backup-and-restore-users-policies.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -193,6 +247,10 @@ BuildRequires: automake autoconf pkgconfig
 BuildRequires: perl python-devel
 BuildRequires: libxslt glib2-devel
 BuildRequires: which
+
+%if %{systemd_native}
+BuildRequires: pkgconfig(systemd)
+%endif
 
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 #BuildRequires: cluster-glue-libs-devel
@@ -250,7 +308,7 @@ A set of scripts to interface with several services to operate in a
 High Availability environment for both Pacemaker and rgmanager
 service managers.
 
-%ifarch x86_64
+%ifarch x86_64 ppc64le
 %package sap
 License:      GPLv2+
 Summary:      SAP cluster resource agents and connector script
@@ -268,7 +326,7 @@ Pacemaker to allow SAP instances to be managed in a cluster
 environment.
 %endif
 
-%ifarch x86_64
+%ifarch x86_64 ppc64le
 %package sap-hana
 License:      GPLv2+
 Summary:      SAP HANA cluster resource agents
@@ -422,15 +480,53 @@ exit 1
 %patch128 -p1
 %patch129 -p1
 %patch130 -p1
-%patch131 -p1
+%patch131 -p1 -F1
 %patch132 -p1
 %patch133 -p1
 %patch134 -p1
 %patch135 -p1
-%patch136 -p1 -F1
+%patch136 -p1
 %patch137 -p1
 %patch138 -p1
 %patch139 -p1
+%patch140 -p1
+%patch141 -p1
+%patch142 -p1
+%patch143 -p1
+%patch144 -p1
+%patch145 -p1
+%patch146 -p1
+%patch147 -p1
+%patch148 -p1
+%patch149 -p1
+%patch150 -p1
+%patch151 -p1
+%patch152 -p1
+%patch153 -p1
+%patch154 -p1
+%patch155 -p1
+%patch156 -p1
+%patch157 -p1
+%patch158 -p1
+%patch159 -p1
+%patch160 -p1
+%patch161 -p1
+%patch162 -p1 -F2
+%patch163 -p1
+%patch164 -p1
+%patch165 -p1
+%patch166 -p1
+%patch167 -p1
+%patch168 -p1
+%patch169 -p1
+%patch170 -p1
+%patch171 -p1
+%patch172 -p1
+%patch173 -p1
+%patch174 -p1
+%patch175 -p1
+%patch176 -p1
+%patch177 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -447,7 +543,9 @@ chmod 755 heartbeat/rabbitmq-cluster
 chmod 755 heartbeat/redis
 chmod 755 heartbeat/iface-vlan
 chmod 755 heartbeat/nova-compute-wait
+chmod 755 heartbeat/oraasm
 chmod 755 heartbeat/NovaEvacuate
+chmod 755 heartbeat/NodeUtilization
 chmod 755 heartbeat/SAPHana
 chmod 755 heartbeat/SAPHanaTopology
 
@@ -475,6 +573,9 @@ chmod 755 heartbeat/clvm
 
 %configure \
 	%{conf_opt_fatal} \
+%if %{defined _unitdir}
+    --with-systemdsystemunitdir=%{_unitdir} \
+%endif
 	--with-pkg-name=%{name} \
 	--with-ras-set=%{rasset} \
 	--with-ocft-cases=fedora
@@ -531,6 +632,10 @@ rm -rf %{buildroot}
 /usr/lib/ocf/resource.d/openstack
 %if %{with rgmanager}
 /usr/lib/ocf/resource.d/redhat
+%endif
+
+%if %{defined _unitdir}
+%{_unitdir}/resource-agents-deps.target
 %endif
 
 %dir %{_datadir}/%{name}
@@ -666,7 +771,7 @@ rm -rf %{buildroot}
 ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
-%ifarch x86_64
+%ifarch x86_64 ppc64le
 %files sap
 %defattr(-,root,root)
 %{_sbindir}/sap_redhat_cluster_connector
@@ -677,7 +782,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %exclude /usr/lib/ocf/resource.d/heartbeat/SAPHana*
 %endif
 
-%ifarch x86_64
+%ifarch x86_64 ppc64le
 %files sap-hana
 %defattr(-,root,root)
 /usr/lib/ocf/resource.d/heartbeat/SAPHana*
@@ -685,51 +790,149 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
-* Tue May 16 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.11
+* Fri Jun 23 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105
+- rabbitmq-cluster: fix to keep expiration policy
+
+  Resolves: rhbz#1342376
+
+* Fri Jun  2 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-104
+- SAPHana/SAPHanaTopology: update to version 0.152.21
+
+  Resolves: rhbz#1449681
+
+* Wed May 31 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-102
+- LVM: update metadata on start/relocate
+- LVM: warn when cache mode is not writethrough
+
+  Resolves: rhbz#1451933
+
+* Tue May 30 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-101
+- LVM: status check for missing VG
+
+  Resolves: rhbz#1454699
+
+* Mon May 22 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-100
+- docker: add "mount_points" parameter to be able to create directories
+
+  Resolves: rhbz#1452049
+
+* Tue May 16 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-99
 - galera: fix bootstrap when cluster has no data
 
-  Resolves: rhbz#1451414
+  Resolves: rhbz#1451097
 
-* Wed Apr 26 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.10
+* Wed May  3 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-97
+- systemd: add drop-in for clvmd and LVM to avoid fencing on shutdown
+
+  Resolves: rhbz#1316130
+
+* Wed Apr 26 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-96
 - IPaddr2: add "preferred_lft" parameter for IPv6
 
-  Resolves: rhbz#1445889
+  Resolves: rhbz#1445861
 
-* Tue Apr  4 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.9
+* Fri Apr  7 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-95
+- DB2: fix HADR for DB2 V98 or later
+
+  Resolves: rhbz#1427574
+
+* Tue Apr  4 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-94
+- send_arp: update usage info
+
+  Resolves: rhbz#1380405
+
+* Tue Apr  4 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-93
 - rabbitmq-cluster: allow to run on Pacemaker remote nodes
+- oraasm: new resource agent for Oracle ASM
 
-  Resolves: rhbz#1437122
+  Resolves: rhbz#1435982
+  Resolves: rhbz#1411225
 
-* Fri Feb 17 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.7
-- SAPHana/SAPHanaTopology: update to version 0.152.17
+* Tue Mar 28 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-90
+- ethmonitor: fix to monitor interface without IP
 
-  Resolves: rhbz#1423424
+  Resolves: rhbz#bz1408656
 
-* Thu Feb  2 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.6
+* Tue Mar 28 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-89
+- NodeUtilization: new resource agent
+- iSCSILogicalUnit, iSCSITarget: make concurrent-safe
+- IPaddr2: send gratuitious ARP packets during monitor action
+- named: add support for rndc options
+- CTDB: fix logging
+- IPaddr2: add option to detect duplicate IP
+
+  Resolves: rhbz#1430304
+  Resolves: rhbz#1430385
+  Resolves: rhbz#1434351
+  Resolves: rhbz#1435171
+  Resolves: rhbz#1077888
+  Resolves: rhbz#1393189
+
+* Thu Mar  9 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-88
+- clvm: remove reload action
+- iSCSILogicalUnit: add IPv6-support
+- IPsrcaddr: fix issue with duplicate routes
+- pgsql: don't use crm_failcount
+- ocf_log: use same log format as Pacemaker
+
+  Resolves: rhbz#1359252
+  Resolves: rhbz#1389300
+  Resolves: rhbz#1400172
+  Resolves: rhbz#1420565
+  Resolves: rhbz#1427611
+
+* Thu Feb  2 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-87
+- LVM: fix for "partial vg activates when partial_activation=false"
 - redis: notify clients of master being demoted
+- SAP/SAP HANA: ppc64le build
 
-  Resolves: rhbz#1400103
+  Resolves: rhbz#1392432
+  Resolves: rhbz#1305549
+  Resolves: rhbz#1371088
 
-* Fri Jan 20 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.5
+* Fri Jan 27 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-86
+- SAPDatabase: fix process count for SUSER
 - rabbitmq-cluster: reset Mnesia before join
 
-  Resolves: rhbz#1402511
+  Resolves: rhbz#1260713
+  Resolves: rhbz#1397393
 
-* Tue Jan  3 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.4
-- portblock: use iptables wait
+* Fri Jan 13 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-85
+- exportfs: fix for IPv6 addresses
+- SAPHana/SAPHanaTopology: update to version 0.152.17
 - Add netstat dependency
 
-  Resolves: rhbz#1409513
+  Resolves: rhbz#1406152
+  Resolves: rhbz#1395142
+  Resolves: rhbz#1402370
 
-* Mon Nov 14 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.2
+* Tue Dec 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-84
+- galera: prevent promote after demote
+- iSCSITarget: properly create portals for lio-t
+- nfsserver: dont stop rpcbind
+- Filesystem: submount check
+- Delay: change startdelay
+- galera: last commit fix for MariaDB 10.1.18+
+- portblock: return success on stop with invalid IP
+- portblock: use iptables wait
+
+  Resolves: rhbz#1360768
+  Resolves: rhbz#1376588
+  Resolves: rhbz#1384955
+  Resolves: rhbz#1387363
+  Resolves: rhbz#1388854
+  Resolves: rhbz#1391470
+  Resolves: rhbz#1391580
+  Resolves: rhbz#1395596
+
+* Tue Nov 29 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-83
+- nfsserver: keep options in /etc/sysconfig/nfs
 - redis: fix SELinux permissions
+- redis: notify clients of master being demoted
 
-  Resolves: rhbz#1394296
-
-* Fri Nov  4 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82.1
-- nfsserver: fix to preserve options in /etc/sysconfig/nfs
-
-  Resolves: rhbz#1391495
+  Resolves: rhbz#1387491
+  Resolves: rhbz#1390974
+  Resolves: rhbz#1305549
 
 * Tue Sep 20 2016 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-82
 - portblock: create tickle_dir if it doesn't exist
