@@ -48,7 +48,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	105%{?dist}
+Release:	105%{?dist}.2
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -235,6 +235,9 @@ Patch174:	bz1451933-LVM-warn-when-cache-mode-not-writethrough.patch
 Patch175:	bz1449681-2-saphana-saphanatopology-update-0.152.21.patch
 Patch176:	bz1342376-2-rabbitmq-cluster-backup-and-restore-users-policies.patch
 Patch177:	bz1342376-3-rabbitmq-cluster-backup-and-restore-users-policies.patch
+Patch178:	bz1493915-1-support-per-host-per-bundle-attribs.patch
+Patch179:	bz1493915-2-support-per-host-per-bundle-attribs.patch
+Patch180:	bz1497076-NovaEvacuate-Instance-HA-OSP12.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -527,6 +530,9 @@ exit 1
 %patch175 -p1
 %patch176 -p1
 %patch177 -p1
+%patch178 -p1
+%patch179 -p1 -F2
+%patch180 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -790,6 +796,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Sep 29 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.2
+- NovaEvacuate: changes to support Instance HA on OSP12
+
+  Resolves: rhbz#1497076
+
+* Thu Sep 21 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.1
+- support per-host and per-bundle attributes
+
+  Resolves: rhbz#1493915
+
 * Fri Jun 23 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105
 - rabbitmq-cluster: fix to keep expiration policy
 
