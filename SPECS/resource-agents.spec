@@ -48,7 +48,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	105%{?dist}.2
+Release:	105%{?dist}.3
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -238,6 +238,7 @@ Patch177:	bz1342376-3-rabbitmq-cluster-backup-and-restore-users-policies.patch
 Patch178:	bz1493915-1-support-per-host-per-bundle-attribs.patch
 Patch179:	bz1493915-2-support-per-host-per-bundle-attribs.patch
 Patch180:	bz1497076-NovaEvacuate-Instance-HA-OSP12.patch
+Patch181:	bz1512586-galera-recover-from-empty-gvwstate.dat.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -533,6 +534,7 @@ exit 1
 %patch178 -p1
 %patch179 -p1 -F2
 %patch180 -p1
+%patch181 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -796,6 +798,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Nov 13 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.3
+- galera: recover from empty gvwstate.dat
+
+  Resolves: rhbz#1512586
+
 * Fri Sep 29 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.2
 - NovaEvacuate: changes to support Instance HA on OSP12
 
