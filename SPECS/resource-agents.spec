@@ -48,7 +48,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	105%{?dist}.3
+Release:	105%{?dist}.6
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -239,6 +239,8 @@ Patch178:	bz1493915-1-support-per-host-per-bundle-attribs.patch
 Patch179:	bz1493915-2-support-per-host-per-bundle-attribs.patch
 Patch180:	bz1497076-NovaEvacuate-Instance-HA-OSP12.patch
 Patch181:	bz1512586-galera-recover-from-empty-gvwstate.dat.patch
+Patch182:	bz1521019-db2-fix-hadr-promote-when-master-failed.patch
+Patch183:	bz1524454-ocf_attribute_target-fallback-fix.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -535,6 +537,8 @@ exit 1
 %patch179 -p1 -F2
 %patch180 -p1
 %patch181 -p1
+%patch182 -p1
+%patch183 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -798,6 +802,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Dec 11 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.6
+- ocf_attribute_target: add fallback for Pacemaker versions without
+  bundle support
+
+  Resolves: rhbz#1524454
+
+* Wed Dec  6 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.5
+- db2: fix HADR promote when master failed
+
+  Resolves: rhbz#1521019
+
 * Mon Nov 13 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.3
 - galera: recover from empty gvwstate.dat
 
