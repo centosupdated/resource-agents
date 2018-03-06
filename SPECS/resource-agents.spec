@@ -48,7 +48,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	3.9.5
-Release:	105%{?dist}.6
+Release:	105%{?dist}.11
 License:	GPLv2+, LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -241,6 +241,10 @@ Patch180:	bz1497076-NovaEvacuate-Instance-HA-OSP12.patch
 Patch181:	bz1512586-galera-recover-from-empty-gvwstate.dat.patch
 Patch182:	bz1521019-db2-fix-hadr-promote-when-master-failed.patch
 Patch183:	bz1524454-ocf_attribute_target-fallback-fix.patch
+Patch184:	bz1535394-NovaEvacuate-add-support-for-keystone-v3-authentication.patch
+Patch185:	bz1537444-sap_redhat_cluster_connector-fix-unknown-gvi-function.patch
+Patch186:	bz1544483-redis-add-support-for-tunneling-replication-traffic.patch
+Patch187:	bz1547142-galera-fix-temp-logfile-rights.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -539,6 +543,10 @@ exit 1
 %patch181 -p1
 %patch182 -p1
 %patch183 -p1
+%patch184 -p1
+%patch185 -p1
+#%patch186 -p1
+%patch187 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -802,6 +810,21 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Feb 27 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.11
+- galera: fix temp logfile rights to support MySQL 10.1.21+
+
+  Resolves: rhbz#1547142
+
+* Tue Jan 23 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.8
+- sap_redhat_cluster_connector: fix unknown gvi function
+
+  Resolves: rhbz#1537444
+
+* Wed Jan 17 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.7
+- NovaEvacuate: add support for keystone v3 authentication
+
+  Resolves: rhbz#1535394
+
 * Mon Dec 11 2017 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-105.6
 - ocf_attribute_target: add fallback for Pacemaker versions without
   bundle support
