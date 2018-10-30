@@ -36,10 +36,51 @@
   } || %(test -f /usr/lib/os-release; test $? -ne 0; echo $?))
 
 %global upstream_prefix ClusterLabs-resource-agents
-%global upstream_version 5434e96
+%global upstream_version e711383f
 
-%global sap_script_prefix sap_redhat_cluster_connector
-%global sap_hash 6353d27
+%global sap_script_prefix sap_cluster_connector
+%global sap_script_hash 0015fe2
+
+%global saphana_prefix SAPHanaSR
+%global saphana_hash 2067519
+
+%global bundled_lib_dir		bundled
+# google-cloud-sdk bundle
+%global googlecloudsdk		google-cloud-sdk
+%global googlecloudsdk_version	206.0.0
+%global googlecloudsdk_dir	%{bundled_lib_dir}/%{googlecloudsdk}
+# python-pyroute2 bundle
+%global pyroute2		pyroute2
+%global pyroute2_version	0.4.13
+%global pyroute2_dir		%{bundled_lib_dir}/%{pyroute2}
+# python-colorama bundle
+%global colorama		colorama
+%global colorama_version	0.3.3
+%global colorama_dir		%{bundled_lib_dir}/%{colorama}
+# python-jmespath bundle
+%global jmespath		jmespath
+%global jmespath_version	0.7.1
+%global jmespath_dir		%{bundled_lib_dir}/%{jmespath}
+# python-pycryptodome bundle
+%global pycryptodome		pycryptodome
+%global pycryptodome_version	3.6.4
+%global pycryptodome_dir	%{bundled_lib_dir}/%{pycryptodome}
+# python-aliyun-sdk-core bundle
+%global aliyunsdkcore		aliyun-python-sdk-core
+%global aliyunsdkcore_version	2.8.5
+%global aliyunsdkcore_dir	%{bundled_lib_dir}/%{aliyunsdkcore}
+# python-aliyun-sdk-ecs bundle
+%global aliyunsdkecs		aliyun-python-sdk-ecs
+%global aliyunsdkecs_version	4.9.3
+%global aliyunsdkecs_dir	%{bundled_lib_dir}/%{aliyunsdkecs}
+# python-aliyun-sdk-vpc bundle
+%global aliyunsdkvpc		aliyun-python-sdk-vpc
+%global aliyunsdkvpc_version	3.0.2
+%global aliyunsdkvpc_dir	%{bundled_lib_dir}/%{aliyunsdkvpc}
+# aliyuncli bundle
+%global aliyuncli		aliyun-cli
+%global aliyuncli_version	2.1.10
+%global aliyuncli_dir		%{bundled_lib_dir}/%{aliyuncli}
 
 # determine the ras-set to process based on configure invokation
 %bcond_with rgmanager
@@ -47,9 +88,9 @@
 
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
-Version:	3.9.5
-Release:	124%{?dist}
-License:	GPLv2+, LGPLv2+ and ASL 2.0
+Version:	4.1.1
+Release:	12%{?dist}
+License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
@@ -57,211 +98,49 @@ Group:		System Environment/Base
 Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
-Source1:	%{sap_script_prefix}-%{sap_hash}.tar.gz
-Patch1:		bz984054.patch		
-Patch2:		bz884164-multi-lib-fixes.patch
-Patch3:		bz10005924-default-apache-config.patch
-Patch4:		bz799065-apache-simple-monitor.patch
-Patch5:		fix-LVM-clvmd-retry.patch
-Patch6:		bz917806-oracle-tns-admin.patch
-Patch7:		bz917681-VirtualDomain-heartbeat-updates.patch
-Patch8:		bz917681_nodename_fixes.patch
-Patch9:		bz1014641-VirtualDomain-syntax-error.patch 
-Patch10:	bz917681-VirtualDomain-heartbeat-updates_v2.patch
-Patch11:	bz1016140-start-predefined-domains.patch
-Patch12:	bz917681-ipv6-send_ua-fix.patch
-Patch13:	bz917681-ocft_fedora_supported_test_cases.patch
-Patch14:	bz1033016-nfsserver-missing-etab.patch
-Patch15:	bz917681-slapd-heartbeat-updates.patch
-Patch16:	bz917681-tomcat-heartbeat-updates.patch
-Patch17:	bz1029061-virtualdomain-parse-error.patch 
-Patch18:	bz1064512-clvmd-agent.patch
-Patch19:	bz1060367-vm-monitor-wo-libvirtd.patch
-Patch20:	bz1060367-vm-monitor-wo-libvirtd_2.patch
-Patch21:	bz1116166-galera-agent.patch
-Patch22:	bz1091101-nfs-updates.patch
-Patch23:	bz1091101-nfs-error-msg-fix.patch
-Patch24:	bz1091101-nfs-rquotad-port-option-fix.patch
-Patch25:	bz1083041-virtual-domain-monitor-lxc-fix.patch
-Patch26:	bz1083231-fs-wait-module-load.patch
-Patch27:	bz1097593-LVM-warn-lvmetad.patch
-Patch28:	bz1105655-virtualdomain-restore-start-stop-default-timeout.patch
-Patch29:	bz1128933-IPaddr2-exit-reason-support.patch
-Patch30:	bz1128933-VirtualDomain-exit-reason-support.patch
-Patch31:	bz1128933-binary-check-exit-reason-support.patch
-Patch32:	bz1128933-exportfs-exit-reason-support.patch
-Patch33:	bz1128933-introducing-exit-reason-support.patch
-Patch34:	bz1128933-nfsnotify-exit-reason-support.patch
-Patch35:	bz1128933-nfssserver-exit-reason-support.patch
-Patch36:	bz773395-clvm-autoset-locking-type.patch
-Patch37:	bz1058102-man-page-updates.patch
-Patch38:	bz1118029-iscsi-agents.patch
-Patch39:	bz1122285-ethmonitor-infiniband.patch
-Patch40:	bz1128933-exit-reason-string-updates.patch
-Patch41:	bz1095944-safe-umount-option.patch
-Patch42:	bz1118029_iscsi_syntax_fix.patch
-Patch43:	bz1138871_mysql_stop_fix.patch
-Patch44:	bz1116166-Low-galera-do-not-advertise-notify-in-the-usage.patch
-Patch45:	bz1116166-Low-galera-be-very-generous-in-the-promotion-timeout.patch
-Patch46:	bz1116166-galera-do-not-ignore-check_password.patch
-Patch47:	bz1128933-Fix-shellfuncs-fix-syntax-error-caused-by-exit_reaso.patch
-Patch48:	bz1128933-Fix-ocf_exit_reason-implicit-format-string-s-for-sin.patch
-Patch49:	bz1128933-Fix-ha_log-drop-global-__ha_log_ignore_stderr_once-h.patch
-Patch50:	bz1138871-avoid-check-binary-in-validate.patch
-Patch51:	bz1138871-mysql-error-validation-fails-monitor.patch
-Patch52:	bz1135026-introducing-docker-agent.patch
-Patch53:	bz1135026-docker-stop-fix.patch
-Patch54:	bz1135026-docker-name-arg.patch
-Patch55:	bz1135026-docker-monitor_cmd-arg.patch
-Patch56:	bz1135026-docker-handle-invalid-monitor-cmd.patch
-Patch57:	bz1118029-iscsi-remove-write-back.patch
-Patch58:	rabbitmq-cluster.patch
-Patch59:	bz1189187-redis-agent.patch
-Patch60:	bz1170376-galera-no-readonly.patch
-Patch61:	bz1198681-clvm-activate-vgs-option.patch
-Patch62:	bz1200756-ipsrcaddr-misconfig.patch
-Patch63:	bz773399-netmast-error.patch
-Patch64:	bz1059988-db2-support.patch
-Patch65:	bz1077888-ctdb-updates.patch
-Patch66:	bz1171162-clvmd-opt-fix.patch
-Patch67:	bz1183136-nginx-support.patch
-Patch68:	bz1213971-ethmon-opt.patch
-Patch69:	nfs-fixes-update.patch
-Patch70:	bz1160365-iface-vlan.patch.patch
-Patch71:	bz1214781-lvm-partial-activation-fix.patch.patch
-Patch72:	bz1223615-apache-includes-fix.patch.patch
-Patch73:	NovaCompute.patch
-Patch74:	bz1214360-NovaCompute-update1.patch.patch
-Patch75:	bz1227293-dhcpd-chroot-fix.patch.patch
-Patch76:	bz1231032-redis-update.patch.patch
-Patch77:	bz1232376-oracle-agent-update.diff
-Patch78:	bz1168251-SAPHana-agents.patch
-Patch79:	bz1168251-SAPHana-agents-update.patch
-Patch80:	bz1168251-SAPHana-agents-update2.patch
-Patch81:	bz1168251-SAPHana-agents-update3.patch
-Patch82:	bz1168251-SAPHana-agents_update4.patch
-Patch83:	bz1251484-redis-client-passwd-support.patch
-Patch84:	bz1282723-novacompute-novaevacuate-fix-evacute-typo.patch
-Patch85:	bz1287303-novaevacuate-invoke-off-action.patch
-Patch86:	bz1126073-1-nfsserver-fix-systemd-status-detection.patch
-Patch87:	bz1299404-galera-custom-host-port.patch
-Patch88:	bz1247303-rabbitmq-cluster-forget-stopped-cluster-nodes.patch
-Patch89:	bz1249430-1-tomcat-fix-selinux-enforced.patch
-Patch90:	bz1250728-send_arp-fix-buffer-overflow-on-infiniband.patch
-Patch91:	bz1263348-mysql-tmpfile-leak.patch
-Patch92:	bz1242181-virtualdomain-migrate_options.patch
-Patch93:	bz1242558-virtualdomain-may-remove-config-file.patch
-Patch94:	bz1301189-virtualdomain-fix-locale.patch
-Patch95:	bz1276699-ipaddr2-use-ipv6-dad-for-collision-detection.patch
-Patch96:	bz1212632-nagios.patch
-Patch97:	bz1303803-Backup-and-restore-rabbitmq-users-during-resource-re.patch
-Patch98:	bz1265527-sap_redhat_cluster_connector-hostnames-with-dash.patch
-Patch99:	bz1287314-novaevacuate-simplify-nova-check.patch
-Patch100:	bz1303037-1-portblock.patch
-Patch101:	bz1284526-galera-crash-recovery.patch
-Patch102:	bz1284526-galera-heuristic-recovered.patch
-Patch103:	bz1284526-galera-no-grastate.patch
-Patch104:	bz1289107-saphana-mcos-support.patch
-Patch105:	bz1296406-virtualdomain-migration_speed-migration_downtime.patch
-Patch106:	bz1307160-virtualdomain-fix-unnecessary-error-when-probing-nonexistent-domain.patch
-Patch107:	bz1317578-oralsnr-fails-if-username-is-longer-than-8-chars.patch
-Patch108:	bz1318985-oracle-fix-unable-to-start-because-of-ORA-01081.patch
-Patch109:	bz1325453-nfsserver-var-lib-nfs-fix.patch
-Patch110:	bz1320783-nova-compute-wait-fix-invalid-hostname-issue.patch
-Patch111:	bz1328018-garbd-Introduces-garbd-resource-agent.patch
-Patch112:	bz1337109-tickle_tcp-fix.patch
-Patch113:	bz1337615-nfsserver-rpcpipefs_dir.patch
-Patch114:	bz1337124-mysql-use-replication_port-parameter.patch
-Patch115:	bz1328386-1-oracle-monprofile-container-databases.patch
-Patch116:	bz1342478-rabbitmq-cluster-return-code-69-not-running.patch
-Patch117:	bz1343905-1-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch118:	bz1343905-2-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch119:	bz1343905-3-rabbitmq-cluster-dump-restore-users-3.6.x.patch
-Patch120:	bz1126073-2-nfsserver-fix-systemd-status-detection.patch
-Patch121:	bz1358895-oracle-fix-monprofile.patch
-Patch122:	bz1343905-rabbitmq-automatic-cluster-recovery.patch
-Patch123:	bz1328386-2-oracle-monprofile-container-databases.patch
-Patch124:	bz1328386-3-oracle-monprofile-container-databases.patch
-Patch125:	bz1303037-2-portblock.patch
-Patch126:	bz1249430-2-tomcat-fix-selinux-enforced.patch
-Patch127:	bz1387491-nfsserver-keep-options.patch
-Patch128:	bz1390974-redis-fix-selinux-permissions.patch
-Patch129:	bz1305549-redis-notify-clients-of-master-being-demoted.patch
-Patch130:	bz1305549-nova-compute-wait-nova-compute-unfence.patch
-Patch131:	bz1360768-galera-prevent-promote-after-demote.patch
-Patch132:	bz1376588-iSCSITarget-properly-create-portals-for-lio-t.patch
-Patch133:	bz1384955-nfsserver-dont-stop-rpcbind.patch
-Patch134:	bz1387363-Filesystem-submount-check.patch
-Patch135:	bz1388854-delay-change-startdelay.patch
-Patch136:	bz1391470-galera-last-commit-fix-for-mariadb-10.1.18.patch
-Patch137:	bz1391580-portblock-return-success-on-stop-with-invalid-ip.patch
-Patch138:	bz1402370-portblock-wait.patch
-Patch139:	bz1406152-exportfs-ipv6-fix.patch
-Patch140:	bz1395142-1-update-saphana-saphanatopology.patch
-Patch141:	bz1395142-2-update-saphana-saphanatopology.patch
-Patch142:	bz1260713-1-sapdatabase-process-count-suser.patch
-Patch143:	bz1260713-2-sapdatabase-process-count-suser.patch
-Patch144:	bz1397393-rabbitmq-cluster-reset-mnesia-before-join.patch
-Patch145:	bz1392432-LVM-partial_activation-fix.patch
-Patch146:	bz1159328-LVM-check_writethrough.patch
-Patch147:	bz1359252-clvm-remove-reload-action.patch
-Patch148:	bz1389300-iSCSILogicalUnit-IPv6-support.patch
-Patch149:	bz1400172-IPsrcaddr-fix-duplicate-routes.patch
-Patch150:	bz1420565-pgsql-dont-use-crm_failcount.patch
-Patch151:	bz1427611-ocf_log-use-same-log-format-as-pacemaker.patch
-Patch152:	bz1430304-NodeUtilization.patch
-Patch153:	bz1430385-iSCSILogicalUnit-iSCSITarget-concurrent-safe.patch
-Patch154:	bz1434351-IPaddr2-send-arp-monitor-action.patch
-Patch155:	bz1435171-named-add-support-for-rndc-options.patch
-Patch156:	bz1077888-CTDB-fix-logging.patch
-Patch157:	bz1393189-1-IPaddr2-detect-duplicate-IP.patch
-Patch158:	bz1393189-2-IPaddr2-detect-duplicate-IP.patch
-Patch159:	bz1408656-ethmonitor-monitor-interface-without-ip.patch
-Patch160:	bz1411225-oraasm.patch
-Patch161:	bz1435982-rabbitmq-cluster-pacemaker-remote.patch
-Patch162:	bz1380405-send_arp-usage.patch
-Patch163:	bz1427574-DB2-fix-HADR-DB2-V98-or-later.patch
-Patch164:	bz1342376-rabbitmq-cluster-backup-and-restore-users-policies.patch
-Patch165:	bz1445861-IPaddr2-IPv6-add-preferred_lft-parameter.patch
-Patch166:	bz1316130-systemd-drop-in-clvmd-LVM.patch
-Patch167:	bz1449681-1-saphana-saphanatopology-update-0.152.21.patch
-Patch168:	bz1451097-1-galera-fix-bootstrap-when-cluster-has-no-data.patch
-Patch169:	bz1451097-2-galera-fix-bootstrap-when-cluster-has-no-data.patch
-Patch170:	bz1451097-3-galera-fix-bootstrap-when-cluster-has-no-data.patch
-Patch171:	bz1452049-docker-create-directories.patch
-#Patch172:	bz1454699-LVM-status-check-for-missing-VG.patch
-#Patch173:	bz1451933-LVM-update-metadata-on-start-relocate.patch
-Patch174:	bz1451933-LVM-warn-when-cache-mode-not-writethrough.patch
-Patch175:	bz1449681-2-saphana-saphanatopology-update-0.152.21.patch
-Patch176:	bz1342376-2-rabbitmq-cluster-backup-and-restore-users-policies.patch
-Patch177:	bz1342376-3-rabbitmq-cluster-backup-and-restore-users-policies.patch
-Patch178:	bz1436189-sybase.patch
-Patch179:	bz1465822-OCF-improve-locking.patch
-Patch180:	bz1466187-SAPInstance-IS_ERS-parameter-for-ASCS-ERS-Netweaver.patch
-Patch181:	bz1455305-VirtualDomain-fix-sed-migrate_options.patch
-Patch182:	bz1462802-systemd-tmpfiles.patch
-Patch183:	bz1445628-findif-improve-IPv6-NIC-detection.patch
-Patch184:	bz1489734-1-support-per-host-per-bundle-attribs.patch
-Patch185:	bz1489734-2-support-per-host-per-bundle-attribs.patch
-Patch186:	bz1496393-NovaEvacuate-Instance-HA-OSP12.patch
-Patch187:	bz1500352-amazon-aws-agents.patch
-Patch188:	bz1465827-mysql-fix-master-score-maintenance.patch
-Patch189:	bz1508366-docker-dont-ignore-stopped-containers.patch
-Patch190:	bz1508362-docker-improve-exit-reasons.patch
-Patch191:	bz1484473-ethmonitor-vlan-fix.patch
-Patch192:	bz1504112-nfsserver-allow-stop-to-timeout.patch
-Patch193:	bz1457382-portblock-suppress-dd-output.patch
-Patch194:	bz1364242-ethmonitor-add-intel-omnipath-support.patch
-Patch195:	bz1499677-galera-recover-from-empty-gvwstate.dat.patch
-Patch196:	bz1516180-db2-fix-hadr-promote-when-master-failed.patch
-Patch197:	bz1516435-azure-lb.patch
-Patch198:	bz1512580-CTDB-fix-probe.patch
-Patch199:	bz1520574-ocf_attribute_target-fallback-fix.patch
-Patch200:	bz1523953-CTDB-detect-new-config-path.patch
-Patch201:	bz1533168-NovaEvacuate-add-support-for-keystone-v3-authentication.patch
-Patch202:	bz1536548-sap_redhat_cluster_connector-fix-unknown-gvi-function.patch
-Patch203:	bz1543366-redis-add-support-for-tunneling-replication-traffic.patch
-Patch204:	bz1546083-galera-fix-temp-logfile-rights.patch
+Source1:	%{sap_script_prefix}-%{sap_script_hash}.tar.gz
+Source2:	%{saphana_prefix}-%{saphana_hash}.tar.gz
+Source3:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
+Source4:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source5:	%{colorama}-%{colorama_version}.tar.gz
+Source6:	%{jmespath}-%{jmespath_version}.tar.gz
+Source7:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source8:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source9:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source10:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source11:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Patch0:		bz1596139-1-nova-compute-wait-NovaEvacuate.patch
+Patch1:		bz1470840-LVM-volume_group_check_only.patch
+Patch2:		bz1538689-vdo-vol.patch
+Patch3:		bz1484920-IPaddr2-monitor_retries.patch
+Patch4:		bz1499894-VirtualDomain-stateless-support.patch
+Patch5:		bz1568588-1-configure-add-python-path-detection.patch
+Patch6:		bz1568588-2-ci-skip-python-agents-in-shellcheck.patch
+Patch7:		bz1568588-3-gcp-vpc-move-vip.patch
+Patch8:		bz1568588-4-gcp-vpc-move-route.patch
+Patch9:		bz1568588-5-python-library.patch
+Patch10:	bz1602783-dont-use-ocf_attribute_target-for-metadata.patch
+Patch11:	bz1513957-LVM-activate-fix-issue-with-dashes.patch
+Patch12:	bz1568588-6-gcp-move-vip-filter-aggregatedlist.patch
+Patch13:	bz1568589-1-aliyun-vpc-move-ip.patch
+Patch14:	bz1568589-2-aliyun-vpc-move-ip-fixes.patch
+Patch15:	bz1568589-3-aliyun-vpc-move-ip-fix-manpage.patch
+Patch16:	bz1596139-2-build-add-missing-manpages.patch
+Patch17:	bz1568588-7-gcp-stackdriver-logging-note.patch
+Patch18:	bz1612828-LVM-fix-missing-dash.patch
+Patch19:	bz1606316-lvmlockd-add-cmirrord-support.patch
+Patch20:	bz1619428-1-LVM-activate-warn-vg_access_mode.patch
+Patch21:	bz1568589-5-aliyun-vpc-move-ip-improve-metadata-manpage.patch
+Patch22:	bz1624741-1-aws-vpc-move-ip-avoid-false-positive-monitor.patch
+Patch23:	bz1624741-2-aws-vpc-move-ip-avoid-false-positive-monitor.patch
+Patch24:	bz1523318-timeout-interval-add-s-suffix.patch
+Patch25:	bz1619428-2-LVM-activate-parameters-access-mode-fixes.patch
+# bundle patches
+Patch1000:	bz1568588-7-gcp-bundled.patch
+Patch1001:	bz1568588-8-google-cloud-sdk-fixes.patch
+Patch1002:	bz1568588-9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
+Patch1003:	bz1568588-10-gcloud-support-info.patch
+Patch1004:	bz1568589-4-aliyun-vpc-move-ip-bundled.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -271,7 +150,7 @@ BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 # Build dependencies
 BuildRequires: automake autoconf pkgconfig
-BuildRequires: perl python-devel
+BuildRequires: perl python-devel python-setuptools
 BuildRequires: libxslt glib2-devel
 BuildRequires: which
 
@@ -335,16 +214,90 @@ A set of scripts to interface with several services to operate in a
 High Availability environment for both Pacemaker and rgmanager
 service managers.
 
-%ifarch x86_64 ppc64le
-%package sap
-License:      GPLv2+
-Summary:      SAP cluster resource agents and connector script
+%ifarch x86_64
+%package aliyun
+License:	GPLv2+ and LGPLv2+ and ASL 2.0 and BSD and MIT
+Summary:	Alibaba Cloud (Aliyun) resource agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
 Group:		Productivity/Clustering/HA
 %endif
-Requires:     %{name} = %{version}-%{release}
+Requires:	%{name} = %{version}-%{release}
+# python-colorama bundle
+Provides:	bundled(python-%{colorama}) = %{colorama_version}
+# python-jmespath bundle
+Provides:	bundled(python-jmespath) = %{jmespath_version}
+Requires:	python-dateutil >= 1.4
+Requires:	python-docutils >= 0.10
+# python-pycryptodome bundle
+Provides:	bundled(python-%{pycryptodome}) = %{pycryptodome_version}
+# python-aliyun-sdk-core bundle
+Provides:	bundled(python-aliyun-sdk-core) = %{aliyunsdkcore_version}
+# python-aliyun-sdk-ecs bundle
+Provides:	bundled(python-aliyun-sdk-ecs) = %{aliyunsdkecs_version}
+# python-aliyun-sdk-vpc bundle
+Provides:	bundled(python-aliyun-sdk-vpc) = %{aliyunsdkvpc_version}
+# aliyuncli bundle
+Provides:	bundled(aliyuncli) = %{aliyuncli_version}
+
+%description aliyun
+Alibaba Cloud (Aliyun) resource agents allows Alibaba Cloud
+(Aliyun) instances to be managed in a cluster environment.
+%endif
+
+%ifarch x86_64
+%package gcp
+License:	GPLv2+ and LGPLv2+ and BSD and ASL 2.0 and MIT and Python
+Summary:	Google Cloud Platform resource agents
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:	%{name} = %{version}-%{release}
+# google-cloud-sdk bundle
+Requires:	python-cryptography >= 1.7.2
+Provides:	bundled(%{googlecloudsdk}) = %{googlecloudsdk_version}
+Provides:	bundled(python-antlr3) = 3.1.1
+Provides:	bundled(python-appdirs) = 1.4.0
+Provides:	bundled(python-argparse) = 1.2.1
+Provides:	bundled(python-chardet) = 2.3.0
+Provides:	bundled(python-dateutil) = 2.6.0
+Provides:	bundled(python-dulwich) = 0.10.2
+Provides:	bundled(python-ipaddress) = 1.0.16
+Provides:	bundled(python-ipaddr) = 2.1.11
+Provides:	bundled(python-mako) = 1.0.7
+Provides:	bundled(python-oauth2client) = 3.0.0
+Provides:	bundled(python-prompt_toolkit) = 1.0.13
+Provides:	bundled(python-pyasn1) = 0.4.2
+Provides:	bundled(python-pyasn1_modules) = 0.2.1
+Provides:	bundled(python-pygments) = 2.2.0
+Provides:	bundled(python-pyparsing) = 2.1.10
+Provides:	bundled(python-requests) = 2.10.0
+Provides:	bundled(python-six) = 1.11.0
+Provides:	bundled(python-uritemplate) = 3.0.0
+Provides:	bundled(python-urllib3) = 1.15.1
+Provides:	bundled(python-websocket) = 0.47.0
+Provides:	bundled(python-yaml) = 3.12
+# python-pyroute2 bundle
+Provides:	bundled(%{pyroute2}) = %{pyroute2_version}
+
+%description gcp
+The Google Cloud Platform resource agents allows Google Cloud
+Platform instances to be managed in a cluster environment.
+%endif
+
+%ifarch x86_64 ppc64le
+%package sap
+License:	GPLv2+
+Summary:	SAP cluster resource agents and connector script
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:	%{name} = %{version}-%{release}
 Requires:	perl
 
 %description sap
@@ -355,14 +308,14 @@ environment.
 
 %ifarch x86_64 ppc64le
 %package sap-hana
-License:      GPLv2+
-Summary:      SAP HANA cluster resource agents
+License:	GPLv2+
+Summary:	SAP HANA cluster resource agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
 Group:		Productivity/Clustering/HA
 %endif
-Requires:     %{name} = %{version}-%{release}
+Requires:	%{name} = %{version}-%{release}
 Requires:	perl
 
 %description sap-hana
@@ -376,7 +329,9 @@ SAP instances to be managed in a cluster environment.
 exit 1
 %endif
 %setup -q -n %{upstream_prefix}-%{upstream_version}
-%setup -a 1 -n %{upstream_prefix}-%{upstream_version}
+%setup -T -D -a 1 -n %{upstream_prefix}-%{upstream_version}
+%setup -T -D -a 2 -n %{upstream_prefix}-%{upstream_version}
+%patch0 -p1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
@@ -388,8 +343,8 @@ exit 1
 %patch9 -p1
 %patch10 -p1
 %patch11 -p1
-%patch12 -p1 -b .bz917681.1
-%patch13 -p1 -b .bz917681.1
+%patch12 -p1
+%patch13 -p1
 %patch14 -p1
 %patch15 -p1
 %patch16 -p1
@@ -402,211 +357,149 @@ exit 1
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
-%patch29 -p1
-%patch30 -p1
-%patch31 -p1
-%patch32 -p1
-%patch33 -p1
-%patch34 -p1
-%patch35 -p1
-%patch36 -p1
-%patch37 -p1
-%patch38 -p1
-%patch39 -p1
-%patch40 -p1
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
-%patch44 -p1
-%patch45 -p1
-%patch46 -p1
-%patch47 -p1
-%patch48 -p1
-%patch49 -p1
-%patch50 -p1
-%patch51 -p1
-%patch52 -p1
-%patch53 -p1
-%patch54 -p1
-%patch55 -p1
-%patch56 -p1
-%patch57 -p1
-%patch58 -p1
-%patch59 -p1
-%patch60 -p1
-%patch61 -p1
-%patch62 -p1
-%patch63 -p1
-%patch64 -p1
-%patch65 -p1
-%patch66 -p1
-%patch67 -p1
-%patch68 -p1
-%patch69 -p1
-%patch70 -p1
-%patch71 -p1
-%patch72 -p1
-%patch73 -p1
-%patch74 -p1
-%patch75 -p1
-%patch76 -p1
-%patch77 -p1
-%patch78 -p1
-%patch79 -p1
-%patch80 -p1
-%patch81 -p1
-%patch82 -p1
-%patch83 -p1
-%patch84 -p1
-%patch85 -p1
-%patch86 -p1
-%patch87 -p1
-%patch88 -p1
-%patch89 -p1
-%patch90 -p1
-%patch91 -p1
-%patch92 -p1
-%patch93 -p1
-%patch94 -p1
-%patch95 -p1
-%patch96 -p1
-%patch97 -p1
-%patch98 -p1
-%patch99 -p1
-%patch100 -p1
-%patch101 -p1
-%patch102 -p1
-%patch103 -p1
-%patch104 -p1
-%patch105 -p1
-%patch106 -p1
-%patch107 -p1
-%patch108 -p1
-%patch109 -p1
-%patch110 -p1
-%patch111 -p1 -F2
-%patch112 -p1
-%patch113 -p1
-%patch114 -p1
-%patch115 -p1
-%patch116 -p1
-%patch117 -p1
-%patch118 -p1
-%patch119 -p1 -F2
-%patch120 -p1
-%patch121 -p1
-%patch122 -p1
-%patch123 -p1
-%patch124 -p1 -F2
-%patch125 -p1
-%patch126 -p1
-%patch127 -p1
-%patch128 -p1
-%patch129 -p1
-%patch130 -p1
-%patch131 -p1 -F1
-%patch132 -p1
-%patch133 -p1
-%patch134 -p1
-%patch135 -p1
-%patch136 -p1
-%patch137 -p1
-%patch138 -p1
-%patch139 -p1
-%patch140 -p1
-%patch141 -p1
-%patch142 -p1
-%patch143 -p1
-%patch144 -p1
-%patch145 -p1
-%patch146 -p1
-%patch147 -p1
-%patch148 -p1
-%patch149 -p1
-%patch150 -p1
-%patch151 -p1
-%patch152 -p1
-%patch153 -p1
-%patch154 -p1
-%patch155 -p1
-%patch156 -p1
-%patch157 -p1
-%patch158 -p1
-%patch159 -p1
-%patch160 -p1
-%patch161 -p1
-%patch162 -p1 -F2
-%patch163 -p1
-%patch164 -p1
-%patch165 -p1
-%patch166 -p1
-%patch167 -p1
-%patch168 -p1
-%patch169 -p1
-%patch170 -p1
-%patch171 -p1
-#%patch172 -p1
-#%patch173 -p1
-%patch174 -p1
-%patch175 -p1
-%patch176 -p1
-%patch177 -p1
-%patch178 -p1
-%patch179 -p1
-%patch180 -p1
-%patch181 -p1
-%patch182 -p1
-%patch183 -p1
-%patch184 -p1
-%patch185 -p1 -F2
-%patch186 -p1
-%patch187 -p1
-%patch188 -p1
-%patch189 -p1
-%patch190 -p1
-%patch191 -p1
-%patch192 -p1
-%patch193 -p1
-%patch194 -p1
-%patch195 -p1
-%patch196 -p1
-%patch197 -p1
-%patch198 -p1 -F2
-%patch199 -p1
-%patch200 -p1 -F2
-%patch201 -p1
-%patch202 -p1
-%patch203 -p1
-%patch204 -p1
+
+# add SAPHana agents to Makefile.am
+mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
+sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\' heartbeat/Makefile.am
+sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\' doc/man/Makefile.am
+
+# bundles
+mkdir -p %{bundled_lib_dir}
+
+# google-cloud-sdk bundle
+%ifarch x86_64
+tar -xzf %SOURCE3 -C %{bundled_lib_dir}
+# gcp*: append bundled-directory to search path, gcloud-ra
+%patch1000 -p1
+# google-cloud-sdk fixes
+%patch1001 -p1
+# replace python-rsa with python-cryptography
+%patch1002 -p1
+# gcloud support info
+%patch1003 -p1
+# rename gcloud
+mv %{googlecloudsdk_dir}/bin/gcloud %{googlecloudsdk_dir}/bin/gcloud-ra
+# keep googleapiclient
+mv %{googlecloudsdk_dir}/platform/bq/third_party/googleapiclient %{googlecloudsdk_dir}/lib/third_party
+# only keep gcloud
+rm -rf %{googlecloudsdk_dir}/bin/{bootstrapping,bq,dev_appserver.py,docker-credential-gcloud,endpointscfg.py,git-credential-gcloud.sh,gsutil,java_dev_appserver.sh} %{googlecloudsdk_dir}/{completion.*,deb,install.*,path.*,platform,properties,RELEASE_NOTES,rpm,VERSION}
+# remove Python 3 code
+rm -rf %{googlecloudsdk_dir}/lib/third_party/*/python3
+# remove python-rsa
+rm -rf %{googlecloudsdk_dir}/lib/third_party/rsa
+# docs/licenses
+cp %{googlecloudsdk_dir}/README %{googlecloudsdk}_README
+cp %{googlecloudsdk_dir}/lib/third_party/argparse/README.txt %{googlecloudsdk}_argparse_README.txt
+cp %{googlecloudsdk_dir}/LICENSE %{googlecloudsdk}_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/grpc/LICENSE %{googlecloudsdk}_grpc_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/httplib2/LICENSE %{googlecloudsdk}_httplib2_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/contextlib2/LICENSE %{googlecloudsdk}_contextlib2_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/concurrent/LICENSE %{googlecloudsdk}_concurrent_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/yaml/LICENSE %{googlecloudsdk}_yaml_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/pyu2f/LICENSE %{googlecloudsdk}_pyu2f_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/ml_sdk/LICENSE %{googlecloudsdk}_ml_sdk_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/ml_sdk/pkg/LICENSE %{googlecloudsdk}_pkg_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/ipaddr/LICENSE %{googlecloudsdk}_ipaddr_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/urllib3/LICENSE %{googlecloudsdk}_urllib3_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/ipaddress/LICENSE %{googlecloudsdk}_ipaddress_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/requests/LICENSE %{googlecloudsdk}_requests_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/docker/LICENSE %{googlecloudsdk}_docker_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/monotonic/LICENSE %{googlecloudsdk}_monotonic_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/websocket/LICENSE %{googlecloudsdk}_websocket_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/fasteners/LICENSE %{googlecloudsdk}_fasteners_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/wcwidth/LICENSE %{googlecloudsdk}_wcwidth_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/pygments/LICENSE %{googlecloudsdk}_pygments_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/oauth2client/LICENSE %{googlecloudsdk}_oauth2client_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/uritemplate/LICENSE %{googlecloudsdk}_uritemplate_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/dateutil/LICENSE %{googlecloudsdk}_dateutil_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/dulwich/LICENSE %{googlecloudsdk}_dulwich_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/mako/LICENSE %{googlecloudsdk}_mako_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/packaging/LICENSE %{googlecloudsdk}_packaging_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/socks/LICENSE %{googlecloudsdk}_socks_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/antlr3/LICENSE %{googlecloudsdk}_antlr3_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/argparse/LICENSE.txt %{googlecloudsdk}_argparse_LICENSE.txt
+cp %{googlecloudsdk_dir}/lib/third_party/chardet/LICENSE %{googlecloudsdk}_chardet_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/ruamel/LICENSE %{googlecloudsdk}_ruamel_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/appdirs/LICENSE %{googlecloudsdk}_appdirs_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/argcomplete/LICENSE %{googlecloudsdk}_argcomplete_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/pyasn1_modules/LICENSE %{googlecloudsdk}_pyasn1_modules_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/typing/LICENSE %{googlecloudsdk}_typing_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/setuptools/LICENSE %{googlecloudsdk}_setuptools_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/google/LICENSE %{googlecloudsdk}_google_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/google/protobuf/LICENSE %{googlecloudsdk}_protobuf_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/six/LICENSE %{googlecloudsdk}_six_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/dns/LICENSE %{googlecloudsdk}_dns_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/enum/LICENSE %{googlecloudsdk}_enum_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/gae_ext_runtime/LICENSE %{googlecloudsdk}_gae_ext_runtime_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/fancy_urllib/LICENSE %{googlecloudsdk}_fancy_urllib_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/pyasn1/LICENSE %{googlecloudsdk}_pyasn1_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/apitools/LICENSE %{googlecloudsdk}_apitools_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloudsdk}_containerregistry_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/prompt_toolkit/LICENSE %{googlecloudsdk}_prompt_toolkit_LICENSE
+
+# python-pyroute2 bundle
+tar -xzf %SOURCE4 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
+cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
+cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
+cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
+cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
+
+# python-colorama bundle
+tar -xzf %SOURCE5 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{colorama}-%{colorama_version} %{colorama_dir}
+cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
+cp %{colorama_dir}/README.rst %{colorama}_README.rst
+
+pushd %{colorama_dir}
+# remove bundled egg-info
+rm -rf *.egg-info
+popd
+
+# python-jmespath bundle
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/jmespath.py-%{jmespath_version} %{jmespath_dir}
+cp %{jmespath_dir}/LICENSE.txt %{jmespath}_LICENSE.txt
+cp %{jmespath_dir}/README.rst %{jmespath}_README.rst
+
+pushd %{jmespath_dir}
+rm -rf jmespath.egg-info
+popd
+
+# python-pycryptodome bundle
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
+cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
+cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
+
+# python-aliyun-sdk-core bundle
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
+cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
+
+# python-aliyun-sdk-ecs bundle
+tar -xzf %SOURCE9 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
+cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
+
+# python-aliyun-sdk-vpc bundle
+tar -xzf %SOURCE10 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
+cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
+
+# aliyuncli bundle
+tar -xzf %SOURCE11 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
+cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
+cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
+# aliyun*: use bundled libraries
+%patch1004 -p1
+%endif
 
 %build
 if [ ! -f configure ]; then
 	./autogen.sh
 fi
-
-chmod 755 heartbeat/awseip
-chmod 755 heartbeat/awsvip
-chmod 755 heartbeat/aws-vpc-move-ip
-chmod 755 heartbeat/azure-lb
-chmod 755 heartbeat/galera
-chmod 755 heartbeat/garbd
-chmod 755 heartbeat/mysql-common.sh
-chmod 755 heartbeat/nagios
-chmod 755 heartbeat/nfsnotify
-chmod 755 heartbeat/docker
-chmod 755 heartbeat/rabbitmq-cluster
-chmod 755 heartbeat/redis
-chmod 755 heartbeat/iface-vlan
-chmod 755 heartbeat/nova-compute-wait
-chmod 755 heartbeat/oraasm
-chmod 755 heartbeat/NovaEvacuate
-chmod 755 heartbeat/NodeUtilization
-chmod 755 heartbeat/SAPHana
-chmod 755 heartbeat/SAPHanaTopology
-chmod 755 heartbeat/sybaseASE
 
 %if 0%{?fedora} >= 11 || 0%{?centos_version} > 5 || 0%{?rhel} > 5
 CFLAGS="$(echo '%{optflags}')"
@@ -628,9 +521,11 @@ CFLAGS="${CFLAGS} ${RPM_OPT_FLAGS}"
 
 export CFLAGS
 
-chmod 755 heartbeat/clvm
+chmod 755 heartbeat/nova-compute-wait
+chmod 755 heartbeat/NovaEvacuate
+chmod 755 heartbeat/vdo-vol
 
-%configure \
+%configure BASH_SHELL="/bin/bash" \
 	%{conf_opt_fatal} \
 %if %{defined _unitdir}
     --with-systemdsystemunitdir=%{_unitdir} \
@@ -650,12 +545,108 @@ JFLAGS="$(echo '%{_smp_mflags}')"
 
 make $JFLAGS
 
+# python-pyroute2 bundle
+%ifarch x86_64
+pushd %{pyroute2_dir}
+%{__python2} setup.py build
+popd
+
+# python-colorama bundle
+pushd %{colorama_dir}
+%{__python2} setup.py build
+popd
+
+# python-jmespath bundle
+pushd %{jmespath_dir}
+CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
+popd
+
+# python-pycryptodome bundle
+pushd %{pycryptodome_dir}
+%{__python2} setup.py build
+popd
+
+# python-aliyun-sdk-core bundle
+pushd %{aliyunsdkcore_dir}
+%{__python2} setup.py build
+popd
+
+# python-aliyun-sdk-ecs bundle
+pushd %{aliyunsdkecs_dir}
+%{__python2} setup.py build
+popd
+
+# python-aliyun-sdk-vpc bundle
+pushd %{aliyunsdkvpc_dir}
+%{__python2} setup.py build
+popd
+
+# aliyuncli bundle
+pushd %{aliyuncli_dir}
+%{__python2} setup.py build
+popd
+%endif
+
 %install
 rm -rf %{buildroot}
 make install DESTDIR=%{buildroot}
 
 test -d %{buildroot}/usr/sbin || mkdir %{buildroot}/usr/sbin
-mv %{sap_script_prefix}-%{sap_hash}/sap_redhat_cluster_connector %{buildroot}/usr/sbin/sap_redhat_cluster_connector
+mv %{sap_script_prefix}-%{sap_script_hash}/redhat/sap_redhat_cluster_connector %{buildroot}/%{_sbindir}
+
+# google-cloud-sdk bundle
+%ifarch x86_64
+pushd %{googlecloudsdk_dir}
+mkdir -p %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
+cp -a bin data lib %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
+mkdir %{buildroot}/%{_bindir}
+ln -s /usr/lib/%{name}/%{googlecloudsdk_dir}/bin/gcloud-ra %{buildroot}/%{_bindir}
+popd
+
+# python-pyroute2 bundle
+pushd %{pyroute2_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+# python-colorama bundle
+pushd %{colorama_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+
+# python-jmespath bundle
+pushd %{jmespath_dir}
+CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+rm %{buildroot}/%{_bindir}/jp.py
+
+# python-pycryptodome bundle
+pushd %{pycryptodome_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+
+# python-aliyun-sdk-core bundle
+pushd %{aliyunsdkcore_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+
+# python-aliyun-sdk-ecs bundle
+pushd %{aliyunsdkecs_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+
+# python-aliyun-sdk-vpc bundle
+pushd %{aliyunsdkvpc_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+popd
+
+# aliyuncli bundle
+pushd %{aliyuncli_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+sed -i -e "/^import sys/asys.path.insert(0, '/usr/lib/%{name}/%{bundled_lib_dir}')" %{buildroot}/%{_bindir}/aliyuncli
+mv %{buildroot}/%{_bindir}/aliyuncli %{buildroot}/%{_bindir}/aliyuncli-ra
+# aliyun_completer / aliyun_zsh_complete.sh
+rm %{buildroot}/%{_bindir}/aliyun_*
+popd
+%endif
 
 ## tree fixup
 # remove docs (there is only one and they should come from doc sections in files)
@@ -676,6 +667,7 @@ rm -rf %{buildroot}
 %if %{with linuxha}
 %doc doc/README.webapps
 %doc %{_datadir}/%{name}/ra-api-1.dtd
+%doc %{_datadir}/%{name}/metadata.rng
 %endif
 
 %if %{with rgmanager}
@@ -709,6 +701,9 @@ rm -rf %{buildroot}
 %{_datadir}/%{name}/ocft/caselib
 %{_datadir}/%{name}/ocft/README
 %{_datadir}/%{name}/ocft/README.zh_CN
+%{_datadir}/%{name}/ocft/helpers.sh
+%exclude %{_datadir}/%{name}/ocft/runocft
+%exclude %{_datadir}/%{name}/ocft/runocft.prereq
 
 %{_sbindir}/ocft
 
@@ -722,10 +717,12 @@ rm -rf %{buildroot}
 # Supported, but in another sub package
 ###
 %exclude %{_sbindir}/sap_redhat_cluster_connector
-%exclude %{_sbindir}/show_SAPHanaSR_attributes
 %exclude /usr/lib/ocf/resource.d/heartbeat/SAP*
 %exclude /usr/lib/ocf/lib/heartbeat/sap*
 %exclude %{_mandir}/man7/*SAP*
+%exclude /usr/lib/ocf/resource.d/heartbeat/gcp*
+%exclude %{_mandir}/man7/*gcp*
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}
 
 ###
 # Unsupported
@@ -752,24 +749,44 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/Xen
 %exclude /usr/lib/ocf/resource.d/heartbeat/anything
 %exclude /usr/lib/ocf/resource.d/heartbeat/asterisk
+%exclude /usr/lib/ocf/resource.d/heartbeat/aws-vpc-route53
+%exclude /usr/lib/ocf/resource.d/heartbeat/dnsupdate
 %exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
 %exclude /usr/lib/ocf/resource.d/heartbeat/fio
 %exclude /usr/lib/ocf/resource.d/heartbeat/ids
+%exclude /usr/lib/ocf/resource.d/heartbeat/iface-bridge
+%exclude /usr/lib/ocf/resource.d/heartbeat/ipsec
+%exclude /usr/lib/ocf/resource.d/heartbeat/jira
+%exclude /usr/lib/ocf/resource.d/heartbeat/kamailio
+%exclude /usr/lib/ocf/resource.d/heartbeat/lxd-info
+%exclude /usr/lib/ocf/resource.d/heartbeat/machine-info
+%exclude /usr/lib/ocf/resource.d/heartbeat/mariadb
+%exclude /usr/lib/ocf/resource.d/heartbeat/minio
+%exclude /usr/lib/ocf/resource.d/heartbeat/mpathpersist
 %exclude /usr/lib/ocf/resource.d/heartbeat/iscsi
 %exclude /usr/lib/ocf/resource.d/heartbeat/jboss
 %exclude /usr/lib/ocf/resource.d/heartbeat/ldirectord
 %exclude /usr/lib/ocf/resource.d/heartbeat/lxc
+%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
+%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-floating-ip
+%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-info
+%exclude /usr/lib/ocf/resource.d/heartbeat/ovsmonitor
+%exclude /usr/lib/ocf/resource.d/heartbeat/pgagent
 %exclude /usr/lib/ocf/resource.d/heartbeat/pingd
 %exclude /usr/lib/ocf/resource.d/heartbeat/pound
 %exclude /usr/lib/ocf/resource.d/heartbeat/proftpd
+%exclude /usr/lib/ocf/resource.d/heartbeat/rkt
 %exclude /usr/lib/ocf/resource.d/heartbeat/scsi2reservation
 %exclude /usr/lib/ocf/resource.d/heartbeat/sfex
+%exclude /usr/lib/ocf/resource.d/heartbeat/sg_persist
 %exclude /usr/lib/ocf/resource.d/heartbeat/syslog-ng
 %exclude /usr/lib/ocf/resource.d/heartbeat/varnish
 %exclude /usr/lib/ocf/resource.d/heartbeat/vmware
 %exclude /usr/lib/ocf/resource.d/heartbeat/zabbixserver
 %exclude /usr/lib/ocf/resource.d/heartbeat/mysql-proxy
 %exclude /usr/lib/ocf/resource.d/heartbeat/rsyslog
+%exclude /usr/lib/ocf/resource.d/heartbeat/vsftpd
+%exclude /usr/lib/ocf/resource.d/heartbeat/ZFS
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ClusterMon.7.gz
@@ -793,23 +810,43 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_Xen.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_anything.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_asterisk.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_aws-vpc-route53.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_dnsupdate.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ids.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_iface-bridge.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_ipsec.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_iscsi.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_jboss.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_jira.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_kamailio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_lxc.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_lxd-info.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_machine-info.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_mariadb.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_minio.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_mpathpersist.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_openstack-cinder-volume.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_openstack-floating-ip.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_openstack-info.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_ovsmonitor.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_pgagent.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pound.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_proftpd.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_rkt.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_scsi2reservation.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_sfex.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_sg_persist.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_syslog-ng.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_varnish.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_vmware.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_vsftpd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_zabbixserver.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_rsyslog.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_ZFS.7.gz
 
 ###
 # Other excluded files.
@@ -820,6 +857,7 @@ rm -rf %{buildroot}
 # ldirectord is not supported
 %exclude /etc/ha.d/resource.d/ldirectord
 %exclude /etc/init.d/ldirectord
+%exclude %{_unitdir}/ldirectord.service
 %exclude /etc/logrotate.d/ldirectord
 %exclude /usr/sbin/ldirectord
 %exclude %{_mandir}/man8/ldirectord.8.gz
@@ -834,6 +872,46 @@ rm -rf %{buildroot}
 %if %{with rgmanager}
 %post -n resource-agents
 ccs_update_schema > /dev/null 2>&1 ||:
+%endif
+
+%ifarch x86_64
+%files aliyun
+%doc %{aliyuncli}_README.rst %{colorama}_README.rst %{jmespath}_README.rst %{pycryptodome}_README.rst aliyun*_README*
+%license %{aliyuncli}_LICENSE %{colorama}_LICENSE.txt %{jmespath}_LICENSE.txt %{pycryptodome}_LICENSE.rst
+%defattr(-,root,root)
+/usr/lib/ocf/resource.d/heartbeat/aliyun-vpc-move-ip*
+%{_mandir}/man7/*aliyun-vpc-move-ip*
+# bundle
+%{_bindir}/aliyuncli-ra
+%dir /usr/lib/%{name}
+/usr/lib/%{name}/%{bundled_lib_dir}/*colorama*
+/usr/lib/%{name}/%{bundled_lib_dir}/*jmespath*
+/usr/lib/%{name}/%{bundled_lib_dir}/pycryptodome*
+/usr/lib/%{name}/%{bundled_lib_dir}/Crypto
+/usr/lib/%{name}/%{bundled_lib_dir}/aliyun*
+%endif
+
+%ifarch x86_64
+%files gcp
+%doc %{googlecloudsdk}_*README*
+%license %{googlecloudsdk}_*LICENSE*
+%doc %{pyroute2}_README*
+%license %{pyroute2}_LICENSE*
+%defattr(-,root,root)
+/usr/lib/ocf/resource.d/heartbeat/gcp-vpc-move-vip*
+%{_mandir}/man7/*gcp-vpc-move-vip*
+/usr/lib/ocf/resource.d/heartbeat/gcp-vpc-move-route*
+%{_mandir}/man7/*gcp-vpc-move-route*
+# bundle
+%{_bindir}/gcloud-ra
+%dir /usr/lib/%{name}
+/usr/lib/%{name}/%{bundled_lib_dir}
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/colorama*
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/*jmespath*
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/pycryptodome*
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/Crypto
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/aliyun*
+%exclude /usr/lib/%{name}/%{bundled_lib_dir}/integration
 %endif
 
 %ifarch x86_64 ppc64le
@@ -855,6 +933,87 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Sep 26 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12
+- LVM-activate: fail monitor-action when using invalid access-mode
+
+  Resolves: rhbz#1619428
+
+* Wed Sep  5 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-10
+- aws-vpc-move-ip: avoid false positive monitor result on initial probe
+- timeout/interval add "s"-suffix
+
+  Resolves: rhbz#1624741
+  Resolves: rhbz#1523318
+
+* Fri Aug 31 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-9
+- aliyun-vpc-move-ip: improve metadata and manpage
+
+  Resolves: rhbz#1568589
+
+* Thu Aug 23 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-8
+- lvmlockd: add cmirrord support
+- LVM-activate: warn about incorrect vg_access_mode
+
+  Resolves: rhbz#1606316
+  Resolves: rhbz#1619428
+
+* Thu Aug 16 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-7
+- aliyun-vpc-move-ip: new resource agent for Alibaba Cloud (Aliyun)
+
+  Resolves: rhbz#1568589
+
+* Wed Aug 15 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-6
+- LVM: fix missing dash in activate_options
+
+  Resolves: rhbz#1612828
+
+* Tue Jul 24 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-4
+- gcp-vpc-move-route: new resource agent for Google Cloud
+
+  Resolves: rhbz#1568588
+
+* Fri Jul 20 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-3
+- gcp-vpc-move-vip: new resource agent for Google Cloud
+- vdo-vol: new resource agent
+- LVM-activate: fix issue with dashes
+- dont use attribute_target for metadata
+
+  Resolves: rhbz#1568588
+  Resolves: rhbz#1538689
+  Resolves: rhbz#1513957
+  Resolves: rhbz#1602783
+
+* Tue Jul  3 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-2
+- VirtualDomain: add stateless support
+
+  Resolves: rhbz#1499894
+
+* Fri Jun 29 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-1
+- rebase to v4.1.1
+- IPaddr2: add "monitor_retries" parameter
+
+  Resolves: rhbz#1596139
+  Resolves: rhbz#1484920
+
+* Mon Jun 25 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-127
+- LVM-activate/lvmlockd: new resource agents
+- oracle log warning when using sysdba user
+- metadata: consistent "s"-suffix for timeout/interval values
+- oracle: fix "alter user" syntax
+- exportfs: fix IPv6 bracket issue
+- SAPHana: improve multiple SR pair supporta (MCOS)
+- SAPInstance: add monitored services for ENSA2
+- LVM: add "volume_group_check_only" parameter to avoid timeouts
+
+  Resolves: rhbz#1513957
+  Resolves: rhbz#1515354
+  Resolves: rhbz#1523318
+  Resolves: rhbz#1524429
+  Resolves: rhbz#1555464
+  Resolves: rhbz#1594153
+  Resolves: rhbz#1594246
+  Resolves: rhbz#1470840
+
 * Thu Feb 22 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 3.9.5-124
 - awseip/awsvip: increase default "api_delay" to 3s to avoid failures
 
