@@ -89,7 +89,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	12%{?dist}
+Release:	12%{?dist}.4
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -135,6 +135,8 @@ Patch22:	bz1624741-1-aws-vpc-move-ip-avoid-false-positive-monitor.patch
 Patch23:	bz1624741-2-aws-vpc-move-ip-avoid-false-positive-monitor.patch
 Patch24:	bz1523318-timeout-interval-add-s-suffix.patch
 Patch25:	bz1619428-2-LVM-activate-parameters-access-mode-fixes.patch
+Patch26:	bz1637823-1-nfsserver-mount-rpc_pipefs.patch
+Patch27:	bz1637823-2-nfsserver-var-lib-nfs-fix.patch
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
 Patch1001:	bz1568588-8-google-cloud-sdk-fixes.patch
@@ -357,6 +359,8 @@ exit 1
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+%patch26 -p1
+%patch27 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
@@ -933,6 +937,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Oct 11 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.4
+- nfsserver: mount rpc_pipefs
+
+  Resolves: rhbz#1637823
+
 * Wed Sep 26 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12
 - LVM-activate: fail monitor-action when using invalid access-mode
 
