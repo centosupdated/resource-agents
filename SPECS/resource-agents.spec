@@ -89,7 +89,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	12%{?dist}.4
+Release:	12%{?dist}.6
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -137,6 +137,9 @@ Patch24:	bz1523318-timeout-interval-add-s-suffix.patch
 Patch25:	bz1619428-2-LVM-activate-parameters-access-mode-fixes.patch
 Patch26:	bz1637823-1-nfsserver-mount-rpc_pipefs.patch
 Patch27:	bz1637823-2-nfsserver-var-lib-nfs-fix.patch
+Patch28:	bz1641944-rabbitmq-cluster-monitor-mnesia-status.patch
+Patch29:	bz1641946-1-rabbitmq-cluster-fail-when-in-minority-partition.patch
+Patch30:	bz1641946-2-rabbitmq-cluster-fix-stop-regression.patch
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
 Patch1001:	bz1568588-8-google-cloud-sdk-fixes.patch
@@ -361,6 +364,9 @@ exit 1
 %patch25 -p1
 %patch26 -p1
 %patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
@@ -880,7 +886,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
 %ifarch x86_64
 %files aliyun
-%doc %{aliyuncli}_README.rst %{colorama}_README.rst %{jmespath}_README.rst %{pycryptodome}_README.rst aliyun*_README*
+%doc aliyun*_README* %{colorama}_README.rst %{jmespath}_README.rst %{pycryptodome}_README.rst
 %license %{aliyuncli}_LICENSE %{colorama}_LICENSE.txt %{jmespath}_LICENSE.txt %{pycryptodome}_LICENSE.rst
 %defattr(-,root,root)
 /usr/lib/ocf/resource.d/heartbeat/aliyun-vpc-move-ip*
@@ -937,6 +943,18 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Nov  7 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.6
+- rabbitmq-cluster: fix stop regression
+
+  Resolves: rhbz#1641946
+
+* Tue Oct 23 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.5
+- rabbitmq-cluster: get cluster status from mnesia during monitor
+- rabbitmq-cluster: fail monitor when node is in minority partition
+
+  Resolves: rhbz#1641944
+  Resolves: rhbz#1641946
+
 * Thu Oct 11 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.4
 - nfsserver: mount rpc_pipefs
 
