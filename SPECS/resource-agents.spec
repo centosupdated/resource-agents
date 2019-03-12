@@ -89,7 +89,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	12%{?dist}.7
+Release:	12%{?dist}.8
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -141,6 +141,7 @@ Patch28:	bz1641944-rabbitmq-cluster-monitor-mnesia-status.patch
 Patch29:	bz1641946-1-rabbitmq-cluster-fail-in-minority-partition.patch
 Patch30:	bz1641946-2-rabbitmq-cluster-fix-stop-regression.patch
 Patch31:	bz1657138-rabbitmq-cluster-ensure-node-attribures-removed.patch
+Patch32:	bz1656733-rabbitmq-cluster-retry-start-cluster-join-fails.patch
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
 Patch1001:	bz1568588-8-google-cloud-sdk-fixes.patch
@@ -369,6 +370,7 @@ exit 1
 %patch29 -p1
 %patch30 -p1
 %patch31 -p1
+%patch32 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
@@ -945,6 +947,10 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Jan 17 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.8
+- rabbitmq-cluster: retry start when cluster join fails
+  Resolves: rhbz#1656733
+
 * Fri Dec  7 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.7
 - rabbitmq-cluster: ensure node attributes are removed
 
