@@ -33,7 +33,7 @@
 ## google cloud
 # google-cloud-sdk bundle
 %global googlecloudsdk		google-cloud-sdk
-%global googlecloudsdk_version	206.0.0
+%global googlecloudsdk_version	241.0.0
 %global googlecloudsdk_dir	%{bundled_lib_dir}/gcp/%{googlecloudsdk}
 # python-pyroute2 bundle
 %global pyroute2		pyroute2
@@ -44,17 +44,13 @@
 %global colorama		colorama
 %global colorama_version	0.3.3
 %global colorama_dir		%{bundled_lib_dir}/aliyun/%{colorama}
-# python-jmespath bundle
-%global jmespath		jmespath
-%global jmespath_version	0.7.1
-%global jmespath_dir		%{bundled_lib_dir}/aliyun/%{jmespath}
 # python-pycryptodome bundle
 %global pycryptodome		pycryptodome
 %global pycryptodome_version	3.6.4
 %global pycryptodome_dir	%{bundled_lib_dir}/aliyun/%{pycryptodome}
 # python-aliyun-sdk-core bundle
 %global aliyunsdkcore		aliyun-python-sdk-core
-%global aliyunsdkcore_version	2.8.5
+%global aliyunsdkcore_version	2.13.1
 %global aliyunsdkcore_dir	%{bundled_lib_dir}/aliyun/%{aliyunsdkcore}
 # python-aliyun-sdk-ecs bundle
 %global aliyunsdkecs		aliyun-python-sdk-ecs
@@ -76,7 +72,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -90,12 +86,11 @@ Source2:	%{saphana_prefix}-%{saphana_hash}.tar.gz
 Source3:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
 Source4:	%{pyroute2}-%{pyroute2_version}.tar.gz
 Source5:	%{colorama}-%{colorama_version}.tar.gz
-Source6:	%{jmespath}-%{jmespath_version}.tar.gz
-Source7:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source8:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source9:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source10:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source11:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source6:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source7:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source8:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source9:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source10:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		LVM-volume_group_check_only.patch
 Patch2:		bz1552330-vdo-vol.patch
@@ -132,20 +127,29 @@ Patch32:	bz1642027-nfsserver-var-lib-nfs-fix.patch
 Patch33:	bz1662466-vdo-vol-fix-monitor-action.patch
 Patch34:	bz1643307-LVM-activate-dont-fail-initial-probe.patch
 Patch35:	bz1658664-LVM-activate-dont-require-locking_type.patch
+Patch36:	bz1710058-Squid-1-fix-pidfile-issue.patch
+Patch37:	bz1710063-1-gcp-vpc-move-route-vip-fix-python3-encoding.patch
+Patch38:	bz1710061-aws-vpc-move-ip-avoid-possible-race-condition.patch
+Patch39:	bz1714104-aws-vpc-move-ip-1-multi-route-table-support.patch
+Patch40:	bz1714104-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
+Patch41:	bz1710058-Squid-2-dont-run-pgrep-without-PID.patch
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
 Patch1001:	8-google-cloud-sdk-fixes.patch
 Patch1002:	9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
 Patch1003:	10-gcloud-support-info.patch
-Patch1004:	aliyun-vpc-move-ip-4-bundled.patch
-Patch1005:	python3-syntax-fixes.patch
+Patch1004:	bz1710060-gcloud-dont-detect-python2.patch
+Patch1005:	aliyun-vpc-move-ip-4-bundled.patch
+Patch1006:	python3-syntax-fixes.patch
+Patch1007:	aliyuncli-python3-fixes.patch
+Patch1008:	bz1710063-2-oauth2client-fix-python3-encoding.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
 
 # Build dependencies
 BuildRequires: automake autoconf gcc
-BuildRequires: perl-interpreter perl-generators python-devel
+BuildRequires: perl-interpreter python3-devel
 BuildRequires: libxslt glib2-devel
 BuildRequires: systemd
 BuildRequires: which
@@ -205,12 +209,10 @@ Group:		System Environment/Base
 Group:		Productivity/Clustering/HA
 %endif
 Requires:	%{name} = %{version}-%{release}
+Requires:	python3-jmespath >= 0.9.0
+Requires:	python3-urllib3
 # python-colorama bundle
 Provides:	bundled(python-%{colorama}) = %{colorama_version}
-# python-jmespath bundle
-Provides:	bundled(python-jmespath) = %{jmespath_version}
-Requires:	python3-dateutil >= 1.4
-Requires:	python3-docutils >= 0.10
 # python-pycryptodome bundle
 Provides:	bundled(python-%{pycryptodome}) = %{pycryptodome_version}
 # python-aliyun-sdk-core bundle
@@ -237,6 +239,7 @@ Group:		System Environment/Base
 Group:		Productivity/Clustering/HA
 %endif
 Requires:	%{name} = %{version}-%{release}
+Requires:	python3-google-api-client
 # google-cloud-sdk bundle
 Requires:	python3-cryptography >= 1.7.2
 Requires:	python3-dateutil >= 2.6.0
@@ -246,6 +249,7 @@ Provides:	bundled(python-appdirs) = 1.4.0
 Provides:	bundled(python-argparse) = 1.2.1
 Provides:	bundled(python-chardet) = 2.3.0
 Provides:	bundled(python-dulwich) = 0.10.2
+Provides:	bundled(python-httplib2) = 0.11.3
 Provides:	bundled(python-ipaddress) = 1.0.16
 Provides:	bundled(python-ipaddr) = 2.1.11
 Provides:	bundled(python-mako) = 1.0.7
@@ -348,6 +352,12 @@ exit 1
 %patch33 -p1
 %patch34 -p1
 %patch35 -p1
+%patch36 -p1
+%patch37 -p1
+%patch38 -p1 -F2
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -372,14 +382,16 @@ tar -xzf %SOURCE3 -C %{bundled_lib_dir}/gcp
 %patch1002 -p1
 # gcloud support info
 %patch1003 -p1
+# gcloud remove python 2 detection
+%patch1004 -p1
 # rename gcloud
 mv %{googlecloudsdk_dir}/bin/gcloud %{googlecloudsdk_dir}/bin/gcloud-ra
 # keep googleapiclient
 mv %{googlecloudsdk_dir}/platform/bq/third_party/googleapiclient %{googlecloudsdk_dir}/lib/third_party
 # only keep gcloud
 rm -rf %{googlecloudsdk_dir}/bin/{bootstrapping,bq,dev_appserver.py,docker-credential-gcloud,endpointscfg.py,git-credential-gcloud.sh,gsutil,java_dev_appserver.sh} %{googlecloudsdk_dir}/{completion.*,deb,install.*,path.*,platform,properties,RELEASE_NOTES,rpm,VERSION}
-# remove Python 3 code
-rm -rf %{googlecloudsdk_dir}/lib/third_party/*/python3
+# remove Python 2 code
+rm -rf %{googlecloudsdk_dir}/lib/third_party/*/python2
 # remove python-rsa
 rm -rf %{googlecloudsdk_dir}/lib/third_party/rsa
 # remove grpc
@@ -420,7 +432,6 @@ cp %{googlecloudsdk_dir}/lib/third_party/ruamel/LICENSE %{googlecloudsdk}_ruamel
 cp %{googlecloudsdk_dir}/lib/third_party/appdirs/LICENSE %{googlecloudsdk}_appdirs_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/argcomplete/LICENSE %{googlecloudsdk}_argcomplete_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/pyasn1_modules/LICENSE %{googlecloudsdk}_pyasn1_modules_LICENSE
-cp %{googlecloudsdk_dir}/lib/third_party/typing/LICENSE %{googlecloudsdk}_typing_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/setuptools/LICENSE %{googlecloudsdk}_setuptools_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/google/LICENSE %{googlecloudsdk}_google_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/google/protobuf/LICENSE %{googlecloudsdk}_protobuf_LICENSE
@@ -432,7 +443,6 @@ cp %{googlecloudsdk_dir}/lib/third_party/fancy_urllib/LICENSE %{googlecloudsdk}_
 cp %{googlecloudsdk_dir}/lib/third_party/pyasn1/LICENSE %{googlecloudsdk}_pyasn1_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/apitools/LICENSE %{googlecloudsdk}_apitools_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloudsdk}_containerregistry_LICENSE
-cp %{googlecloudsdk_dir}/lib/third_party/prompt_toolkit/LICENSE %{googlecloudsdk}_prompt_toolkit_LICENSE
 
 # python-pyroute2 bundle
 tar -xzf %SOURCE4 -C %{bundled_lib_dir}/gcp
@@ -453,47 +463,41 @@ pushd %{colorama_dir}
 rm -rf *.egg-info
 popd
 
-# python-jmespath bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
-mv %{bundled_lib_dir}/aliyun/jmespath.py-%{jmespath_version} %{jmespath_dir}
-cp %{jmespath_dir}/LICENSE.txt %{jmespath}_LICENSE.txt
-cp %{jmespath_dir}/README.rst %{jmespath}_README.rst
-
-pushd %{jmespath_dir}
-rm -rf jmespath.egg-info
-popd
-
 # python-pycryptodome bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE9 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE10 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE9 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE11 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE10 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
 # aliyun*: use bundled libraries
-%patch1004 -p1
+%patch1005 -p1
 
 # aliyun Python 3 fixes
-%patch1005 -p1
+%patch1006 -p1
+%patch1007 -p1
+
+# google-cloud-sdk oauth2client fix Python 3 encoding issue
+%patch1008 -p1
 %endif
 
 %build
@@ -553,11 +557,6 @@ pushd %{colorama_dir}
 %{__python3} setup.py build
 popd
 
-# python-jmespath bundle
-pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python3} setup.py %{?py_setup_args} build --executable="%{__python3} -s"
-popd
-
 # python-pycryptodome bundle
 pushd %{pycryptodome_dir}
 %{__python3} setup.py build
@@ -588,6 +587,9 @@ popd
 rm -rf %{buildroot}
 make install DESTDIR=%{buildroot}
 
+# byte compile ocf.py
+%py_byte_compile %{__python3} %{buildroot}%{_usr}/lib/ocf/lib/heartbeat
+
 mv %{sap_script_prefix}-%{sap_script_hash}/redhat/sap_redhat_cluster_connector %{buildroot}/%{_sbindir}
 
 # google-cloud-sdk bundle
@@ -608,12 +610,6 @@ popd
 pushd %{colorama_dir}
 %{__python3} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}/aliyun
 popd
-
-# python-jmespath bundle
-pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python3} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}/aliyun
-popd
-rm %{buildroot}/%{_bindir}/jp.py
 
 # python-pycryptodome bundle
 pushd %{pycryptodome_dir}
@@ -638,7 +634,7 @@ popd
 # aliyuncli bundle
 pushd %{aliyuncli_dir}
 %{__python3} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}/aliyun
-sed -i -e "/^import sys/asys.path.insert(0, '/usr/lib/%{name}/%{bundled_lib_dir}/aliyun')" %{buildroot}/%{_bindir}/aliyuncli
+sed -i -e "/^import sys/asys.path.insert(0, '/usr/lib/%{name}/%{bundled_lib_dir}/aliyun')\nsys.path.insert(1, '/usr/lib/%{name}/%{bundled_lib_dir}/aliyun/aliyuncli')" %{buildroot}/%{_bindir}/aliyuncli
 mv %{buildroot}/%{_bindir}/aliyuncli %{buildroot}/%{_bindir}/aliyuncli-ra
 # aliyun_completer / aliyun_zsh_complete.sh
 rm %{buildroot}/%{_bindir}/aliyun_*
@@ -791,6 +787,8 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/rsyslog
 %exclude /usr/lib/ocf/resource.d/heartbeat/vsftpd
 %exclude /usr/lib/ocf/resource.d/heartbeat/ZFS
+%exclude %{_mandir}/man7/ocf_heartbeat_clvm
+%exclude %{_mandir}/man7/ocf_heartbeat_LVM
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ClusterMon.7.gz
@@ -880,8 +878,8 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
 %ifarch x86_64
 %files aliyun
-%doc %{aliyuncli}_README.rst %{colorama}_README.rst %{jmespath}_README.rst %{pycryptodome}_README.rst aliyun*_README*
-%license %{aliyuncli}_LICENSE %{colorama}_LICENSE.txt %{jmespath}_LICENSE.txt %{pycryptodome}_LICENSE.rst
+%doc %{aliyuncli}_README.rst %{colorama}_README.rst %{pycryptodome}_README.rst aliyun*_README*
+%license %{aliyuncli}_LICENSE %{colorama}_LICENSE.txt %{pycryptodome}_LICENSE.rst
 %defattr(-,root,root)
 /usr/lib/ocf/resource.d/heartbeat/aliyun-vpc-move-ip*
 %{_mandir}/man7/*aliyun-vpc-move-ip*
@@ -927,6 +925,28 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.3
+- Squid: fix PID file issue
+
+  Resolves: rhbz#1710058
+
+* Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.2
+- gcp-vpc-move-route/gcp-vpc-move-vip: fix Python 3 encoding issue
+- aws-vpc-move-ip: add multi route-table support and fix issue
+  w/multiple NICs
+
+  Resolves: rhbz#1710063
+  Resolves: rhbz#1714104
+
+* Wed May 15 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.1
+- gcloud-ra: fix Python 3 issue and remove Python 2 detection
+- aliyuncli-ra: upgrade bundled python-aliyun-sdk-core and fix Python 3 issues
+- aws-vpc-move-ip: use "--query" to avoid a possible race condition
+
+  Resolves: rhbz#1710060
+  Resolves: rhbz#1710057
+  Resolves: rhbz#1710061
+
 * Tue Feb  5 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17
 - LVM-activate: dont require locking_type
 
