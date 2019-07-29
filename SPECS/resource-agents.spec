@@ -41,8 +41,14 @@
 %global sap_script_prefix sap_cluster_connector
 %global sap_script_hash 0015fe2
 
+%global sap_script_package_prefix sap_cluster_connector
+%global sap_script_package_hash f3644f5
+
 %global saphana_prefix SAPHanaSR
 %global saphana_hash 2067519
+
+%global saphana_scaleout_prefix SAPHanaSR-ScaleOut
+%global saphana_scaleout_hash a77e8c6
 
 %global bundled_lib_dir		bundled
 # google-cloud-sdk bundle
@@ -89,7 +95,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	12%{?dist}.8
+Release:	12%{?dist}.19
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -99,16 +105,18 @@ Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{sap_script_prefix}-%{sap_script_hash}.tar.gz
-Source2:	%{saphana_prefix}-%{saphana_hash}.tar.gz
-Source3:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
-Source4:	%{pyroute2}-%{pyroute2_version}.tar.gz
-Source5:	%{colorama}-%{colorama_version}.tar.gz
-Source6:	%{jmespath}-%{jmespath_version}.tar.gz
-Source7:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source8:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source9:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source10:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source11:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source2:	%{sap_script_package_prefix}-%{sap_script_package_hash}.tar.gz
+Source3:	%{saphana_prefix}-%{saphana_hash}.tar.gz
+Source4:	%{saphana_scaleout_prefix}-%{saphana_scaleout_hash}.tar.gz
+Source5:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
+Source6:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source7:	%{colorama}-%{colorama_version}.tar.gz
+Source8:	%{jmespath}-%{jmespath_version}.tar.gz
+Source9:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source10:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source11:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source12:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source13:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		bz1596139-1-nova-compute-wait-NovaEvacuate.patch
 Patch1:		bz1470840-LVM-volume_group_check_only.patch
 Patch2:		bz1538689-vdo-vol.patch
@@ -142,6 +150,14 @@ Patch29:	bz1641946-1-rabbitmq-cluster-fail-in-minority-partition.patch
 Patch30:	bz1641946-2-rabbitmq-cluster-fix-stop-regression.patch
 Patch31:	bz1657138-rabbitmq-cluster-ensure-node-attribures-removed.patch
 Patch32:	bz1656733-rabbitmq-cluster-retry-start-cluster-join-fails.patch
+#Patch33:	bz1692889-1-rabbitmq-cluster-debug-log-mnesia-query-fails.patch
+#Patch34:	bz1692889-2-rabbitmq-cluster-suppress-additional-output.patch
+Patch35:	bz1692890-ocf_log-do-not-log-debug-when-HA_debug-unset.patch
+Patch36:	bz1692973-tomcat-use-systemd-when-catalina.sh-unavailable.patch
+Patch37:	bz1711165-aws-vpc-move-ip-avoid-possible-race-condition.patch
+Patch38:	bz1711925-aws-vpc-move-ip-1-multi-route-table-support.patch
+Patch39:	bz1711925-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
+Patch40:	bz1721274-SAPHanaSR-monitor-fix-tolower-error.patch
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
 Patch1001:	bz1568588-8-google-cloud-sdk-fixes.patch
@@ -330,6 +346,45 @@ The SAP HANA resource agents interface with  Pacemaker to allow
 SAP instances to be managed in a cluster environment.
 %endif
 
+%ifarch x86_64 ppc64le
+%package sap-hana-scaleout
+License:	GPLv2+
+Summary:	SAP HANA Scale-Out cluster resource agents
+Version:	0.163.2
+Release:	1%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:	resource-agents >= 4.1.1-12
+Requires:	perl
+
+%description sap-hana-scaleout
+The SAP HANA Scale-Out resource agents interface with Pacemaker
+to allow SAP HANA Scale-Out instances to be managed in a cluster
+environment.
+%endif
+
+%ifarch x86_64 ppc64le
+%package -n sap-cluster-connector
+License:	GPLv2+
+Summary:	SAP cluster connector script
+Version:	3.0.1
+Release:	1%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:	resource-agents-sap >= 4.1.1-12
+Requires:	perl
+
+%description -n sap-cluster-connector
+The SAP connector script interface with Pacemaker to allow SAP
+instances to be managed in a cluster environment.
+%endif
+
 %prep
 %if 0%{?suse_version} == 0 && 0%{?fedora} == 0 && 0%{?centos_version} == 0 && 0%{?rhel} == 0
 %{error:Unable to determine the distribution/version. This is generally caused by missing /etc/rpm/macros.dist. Please install the correct build packages or define the required macros manually.}
@@ -338,6 +393,8 @@ exit 1
 %setup -q -n %{upstream_prefix}-%{upstream_version}
 %setup -T -D -a 1 -n %{upstream_prefix}-%{upstream_version}
 %setup -T -D -a 2 -n %{upstream_prefix}-%{upstream_version}
+%setup -T -D -a 3 -n %{upstream_prefix}-%{upstream_version}
+%setup -T -D -a 4 -n %{upstream_prefix}-%{upstream_version}
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
@@ -371,18 +428,29 @@ exit 1
 %patch30 -p1
 %patch31 -p1
 %patch32 -p1
+#%patch33 -p1
+#%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1 -F2
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
-sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\' heartbeat/Makefile.am
-sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\' doc/man/Makefile.am
+mv %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/ra/SAPHanaController heartbeat
+mv %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/ra/SAPHanaTopology heartbeat/SAPHanaTopologyScaleOut
+sed -i -e 's/\(<resource-agent name="SAPHanaTopology\)/\1ScaleOut/' heartbeat/SAPHanaTopologyScaleOut
+sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\\n			SAPHanaController	\\\n			SAPHanaTopologyScaleOut	\\' heartbeat/Makefile.am
+sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\\n                          ocf_heartbeat_SAPHanaController.7 \\\n                          ocf_heartbeat_SAPHanaTopologyScaleOut.7 \\' doc/man/Makefile.am
 
 # bundles
 mkdir -p %{bundled_lib_dir}
 
 # google-cloud-sdk bundle
 %ifarch x86_64
-tar -xzf %SOURCE3 -C %{bundled_lib_dir}
+tar -xzf %SOURCE5 -C %{bundled_lib_dir}
 # gcp*: append bundled-directory to search path, gcloud-ra
 %patch1000 -p1
 # google-cloud-sdk fixes
@@ -452,7 +520,7 @@ cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloud
 cp %{googlecloudsdk_dir}/lib/third_party/prompt_toolkit/LICENSE %{googlecloudsdk}_prompt_toolkit_LICENSE
 
 # python-pyroute2 bundle
-tar -xzf %SOURCE4 -C %{bundled_lib_dir}
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
 cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
 cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
@@ -460,7 +528,7 @@ cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
 cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
 
 # python-colorama bundle
-tar -xzf %SOURCE5 -C %{bundled_lib_dir}
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{colorama}-%{colorama_version} %{colorama_dir}
 cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
 cp %{colorama_dir}/README.rst %{colorama}_README.rst
@@ -471,7 +539,7 @@ rm -rf *.egg-info
 popd
 
 # python-jmespath bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/jmespath.py-%{jmespath_version} %{jmespath_dir}
 cp %{jmespath_dir}/LICENSE.txt %{jmespath}_LICENSE.txt
 cp %{jmespath_dir}/README.rst %{jmespath}_README.rst
@@ -481,28 +549,28 @@ rm -rf jmespath.egg-info
 popd
 
 # python-pycryptodome bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}
+tar -xzf %SOURCE9 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}
+tar -xzf %SOURCE10 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE9 -C %{bundled_lib_dir}
+tar -xzf %SOURCE11 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE10 -C %{bundled_lib_dir}
+tar -xzf %SOURCE12 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE11 -C %{bundled_lib_dir}
+tar -xzf %SOURCE13 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
@@ -605,15 +673,34 @@ popd
 rm -rf %{buildroot}
 make install DESTDIR=%{buildroot}
 
-test -d %{buildroot}/usr/sbin || mkdir %{buildroot}/usr/sbin
-mv %{sap_script_prefix}-%{sap_script_hash}/redhat/sap_redhat_cluster_connector %{buildroot}/%{_sbindir}
+test -d %{buildroot}/%{_sbindir} || mkdir %{buildroot}/%{_sbindir}
+cp %{sap_script_prefix}-%{sap_script_hash}/redhat/sap_redhat_cluster_connector %{buildroot}/%{_sbindir}
+
+test -d %{buildroot}/%{_bindir} || mkdir %{buildroot}/%{_bindir}
+cp %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/sap_cluster_connector %{buildroot}/%{_bindir}
+mkdir %{buildroot}/%{_datadir}/sap_cluster_connector
+cp -rv %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/{run_checks,checks} %{buildroot}/%{_datadir}/sap_cluster_connector
+gzip %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/man/*.8
+cp %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/man/*.8.gz %{buildroot}/%{_mandir}/man8
+
+install -m 0755 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/bin/{SAPHanaSR-monitor,SAPHanaSR-showAttr} %{buildroot}/%{_sbindir}
+mkdir %{buildroot}/%{_usr}/lib/SAPHanaSR-ScaleOut
+install -m 0444 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/test/SAPHanaSRTools.pm %{buildroot}/%{_usr}/lib/SAPHanaSR-ScaleOut/SAPHanaSRTools.pm
+mkdir -p %{buildroot}/%{_datadir}/SAPHanaSR-ScaleOut/samples
+install -m 0644 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/srHook/SAPHanaSR.py %{buildroot}/%{_datadir}/SAPHanaSR-ScaleOut
+install -m 0444 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/crmconfig/* %{buildroot}/%{_datadir}/SAPHanaSR-ScaleOut/samples
+install -m 0444 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/srHook/global.ini %{buildroot}/%{_datadir}/SAPHanaSR-ScaleOut/samples
+gzip %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/man/SAPHanaSR*.?
+cp %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/man/SAPHanaSR*.7.gz %{buildroot}/%{_mandir}/man7
+cp %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/man/SAPHanaSR*.8.gz %{buildroot}/%{_mandir}/man8
+
 
 # google-cloud-sdk bundle
 %ifarch x86_64
 pushd %{googlecloudsdk_dir}
 mkdir -p %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 cp -a bin data lib %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
-mkdir %{buildroot}/%{_bindir}
+test -d %{buildroot}/%{_bindir} || mkdir %{buildroot}/%{_bindir}
 ln -s /usr/lib/%{name}/%{googlecloudsdk_dir}/bin/gcloud-ra %{buildroot}/%{_bindir}
 popd
 
@@ -731,12 +818,19 @@ rm -rf %{buildroot}
 # Supported, but in another sub package
 ###
 %exclude %{_sbindir}/sap_redhat_cluster_connector
+%exclude %{_bindir}/sap_cluster_connector
+%exclude %{_sbindir}/SAPHanaSR*
 %exclude /usr/lib/ocf/resource.d/heartbeat/SAP*
 %exclude /usr/lib/ocf/lib/heartbeat/sap*
 %exclude %{_mandir}/man7/*SAP*
+%exclude %{_mandir}/man8/*SAP*
+%exclude %{_usr}/lib/SAPHanaSR-ScaleOut
+%exclude %{_datadir}/SAPHanaSR-ScaleOut
+%exclude %{_mandir}/man8/sap_cluster_connector*
+%exclude %{_datadir}/sap_cluster_connector
 %exclude /usr/lib/ocf/resource.d/heartbeat/gcp*
 %exclude %{_mandir}/man7/*gcp*
-%exclude /usr/lib/%{name}/%{bundled_lib_dir}
+%exclude /usr/lib/%{name}
 
 ###
 # Unsupported
@@ -942,11 +1036,60 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %ifarch x86_64 ppc64le
 %files sap-hana
 %defattr(-,root,root)
-/usr/lib/ocf/resource.d/heartbeat/SAPHana*
-%{_mandir}/man7/*SAPHana*
+/usr/lib/ocf/resource.d/heartbeat/SAPHana
+/usr/lib/ocf/resource.d/heartbeat/SAPHanaTopology
+%{_mandir}/man7/*SAPHana.*
+%{_mandir}/man7/*SAPHanaTopology.*
+%endif
+
+%ifarch x86_64 ppc64le
+%files sap-hana-scaleout
+%defattr(-,root,root)
+/usr/lib/ocf/resource.d/heartbeat/SAPHanaController
+/usr/lib/ocf/resource.d/heartbeat/SAPHanaTopologyScaleOut
+%{_mandir}/man7/*SAPHanaController*
+%{_mandir}/man7/*SAPHanaTopologyScaleOut*
+%{_sbindir}/SAPHanaSR*
+%{_mandir}/man7/SAPHanaSR*
+%{_mandir}/man8/SAPHanaSR*
+%{_usr}/lib/SAPHanaSR-ScaleOut
+%{_datadir}/SAPHanaSR-ScaleOut
+%endif
+
+%ifarch x86_64 ppc64le
+%files -n sap-cluster-connector
+%defattr(-,root,root)
+%{_bindir}/sap_cluster_connector
+%{_mandir}/man8/sap_cluster_connector*
+%{_datadir}/sap_cluster_connector
 %endif
 
 %changelog
+* Thu Jun 27 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.19
+- resource-agents-sap-hana-scaleout: new subpackage
+
+  Resolves: rhbz#1721274
+
+* Tue Jun 25 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.17
+- sap-cluster-connector: new subpackage
+
+  Resolves: rhbz#1721412
+
+* Tue May 21 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.13
+- aws-vpc-move-ip: use "--query" to avoid a possible race condition
+- aws-vpc-move-ip: add multi route-table support and fix issue
+  w/multiple NICs
+
+  Resolves: rhbz#1711165
+  Resolves: rhbz#1711925
+
+* Thu Apr 11 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.10
+- ocf_log: do not log debug messages when HA_debug unset
+- tomcat: use systemd when catalina.sh is unavailable
+
+  Resolves: rhbz#1655655
+  Resolves: rhbz#1646770
+
 * Thu Jan 17 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-12.8
 - rabbitmq-cluster: retry start when cluster join fails
   Resolves: rhbz#1656733
