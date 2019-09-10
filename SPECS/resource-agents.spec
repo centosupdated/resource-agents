@@ -72,7 +72,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
+Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.6
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -133,6 +133,23 @@ Patch38:	bz1710061-aws-vpc-move-ip-avoid-possible-race-condition.patch
 Patch39:	bz1714104-aws-vpc-move-ip-1-multi-route-table-support.patch
 Patch40:	bz1714104-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
 Patch41:	bz1710058-Squid-2-dont-run-pgrep-without-PID.patch
+Patch42:	bz1734062-podman-1-avoid-double-inspect-call.patch
+Patch43:	bz1734062-podman-2-improve-monitor-action.patch
+Patch44:	bz1734062-podman-3-remove-docker-remnant.patch
+Patch45:	bz1734062-podman-4-use-exec-to-avoid-performance-issues.patch
+Patch46:	bz1734067-CTDB-1-explicitly-use-bash-shell.patch
+Patch47:	bz1734067-CTDB-2-add-ctdb_max_open_files-parameter.patch
+Patch48:	bz1734067-CTDB-3-fixes.patch
+Patch49:	bz1734067-CTDB-4-add-v4.9-support.patch
+Patch50:	bz1738303-podman-drop-in-support.patch
+Patch51:	bz1746148-redis-mute-password-warning.patch
+Patch52:	bz1746148-rabbitmq-cluster-1-monitor-mnesia-status.patch
+Patch53:	bz1746148-rabbitmq-cluster-2-fail-when-in-minority-partition.patch
+Patch54:	bz1746148-rabbitmq-cluster-3-fix-stop-regression.patch
+Patch55:	bz1746148-rabbitmq-cluster-4-retry-start-cluster-join-fails.patch
+Patch56:	bz1746148-rabbitmq-cluster-5-ensure-node-attribures-removed.patch
+Patch57:	bz1746148-rabbitmq-cluster-6-debug-log-mnesia-query-fails.patch
+Patch58:	bz1746148-rabbitmq-cluster-7-suppress-additional-output.patch
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
 Patch1001:	8-google-cloud-sdk-fixes.patch
@@ -358,6 +375,23 @@ exit 1
 %patch39 -p1
 %patch40 -p1
 %patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+%patch45 -p1
+%patch46 -p1
+%patch47 -p1
+%patch48 -p1
+%patch49 -p1 -F1
+%patch50 -p1 -F2
+%patch51 -p1
+%patch52 -p1
+%patch53 -p1
+%patch54 -p1
+%patch55 -p1
+%patch56 -p1
+%patch57 -p1
+%patch58 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -925,6 +959,26 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Aug 28 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.6
+- rabbitmq-cluster: fail monitor when node is in minority partition,
+  fix stop regression, retry start when cluster join fails, ensure
+  node attributes are removed
+
+  Resolves: rhbz#1746148
+
+* Wed Aug  7 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.5
+- podman: add drop-in dependency support
+
+  Resolves: rhbz#1738303
+
+* Tue Jul 30 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.4
+- podman: fixes to avoid bundle resources restarting when probing
+  takes too long
+- CTDB: add support for v4.9+
+
+  Resolves: rhbz#1734062
+  Resolves: rhbz#1734067
+
 * Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.3
 - Squid: fix PID file issue
 
