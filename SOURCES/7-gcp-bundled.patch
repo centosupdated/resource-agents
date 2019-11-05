@@ -1,6 +1,6 @@
 diff -uNr a/heartbeat/gcp-vpc-move-ip.in b/heartbeat/gcp-vpc-move-ip.in
---- a/heartbeat/gcp-vpc-move-ip.in	2018-07-23 12:38:54.098572982 +0200
-+++ b/heartbeat/gcp-vpc-move-ip.in	2018-07-23 12:39:31.062083667 +0200
+--- a/heartbeat/gcp-vpc-move-ip.in	2019-04-05 09:20:26.164739897 +0200
++++ b/heartbeat/gcp-vpc-move-ip.in	2019-04-05 09:21:01.331139742 +0200
 @@ -36,7 +36,7 @@
  . ${OCF_FUNCTIONS_DIR}/ocf-shellfuncs
  
@@ -11,25 +11,13 @@ diff -uNr a/heartbeat/gcp-vpc-move-ip.in b/heartbeat/gcp-vpc-move-ip.in
  OCF_RESKEY_vpc_network_default="default"
  OCF_RESKEY_interface_default="eth0"
 diff -uNr a/heartbeat/gcp-vpc-move-route.in b/heartbeat/gcp-vpc-move-route.in
---- a/heartbeat/gcp-vpc-move-route.in	2018-07-23 12:38:54.100572956 +0200
-+++ b/heartbeat/gcp-vpc-move-route.in	2018-07-23 12:40:39.174182018 +0200
-@@ -45,6 +45,8 @@
+--- a/heartbeat/gcp-vpc-move-route.in	2019-04-05 09:20:26.180739624 +0200
++++ b/heartbeat/gcp-vpc-move-route.in	2019-04-05 09:22:28.648649593 +0200
+@@ -45,6 +45,7 @@
  from ocf import *
  
  try:
-+  sys.path.insert(0, '/usr/lib/resource-agents/bundled/gcp/google-cloud-sdk/lib/third_party')
 +  sys.path.insert(0, '/usr/lib/resource-agents/bundled/gcp')
    import googleapiclient.discovery
    import pyroute2
  except ImportError:
-diff -uNr a/heartbeat/gcp-vpc-move-vip.in b/heartbeat/gcp-vpc-move-vip.in
---- a/heartbeat/gcp-vpc-move-vip.in	2018-07-23 12:38:54.105572889 +0200
-+++ b/heartbeat/gcp-vpc-move-vip.in	2018-07-23 12:39:31.063083654 +0200
-@@ -28,6 +28,7 @@
- from ocf import *
- 
- try:
-+  sys.path.insert(0, '/usr/lib/resource-agents/bundled/gcp/google-cloud-sdk/lib/third_party')
-   import googleapiclient.discovery
- except ImportError:
-   pass

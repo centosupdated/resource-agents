@@ -22,12 +22,6 @@
 %global upstream_prefix ClusterLabs-resource-agents
 %global upstream_version e711383f
 
-%global sap_script_prefix sap_cluster_connector
-%global sap_script_hash 0015fe2
-
-%global saphana_prefix SAPHanaSR
-%global saphana_hash 2067519
-
 # bundles
 %global bundled_lib_dir		bundled
 ## google cloud
@@ -72,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.6
+Release:	33%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -81,16 +75,14 @@ Group:		System Environment/Base
 Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
-Source1:	%{sap_script_prefix}-%{sap_script_hash}.tar.gz
-Source2:	%{saphana_prefix}-%{saphana_hash}.tar.gz
-Source3:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
-Source4:	%{pyroute2}-%{pyroute2_version}.tar.gz
-Source5:	%{colorama}-%{colorama_version}.tar.gz
-Source6:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source7:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source8:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source9:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source10:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source1:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
+Source2:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source3:	%{colorama}-%{colorama_version}.tar.gz
+Source4:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source5:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source6:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source7:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source8:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		LVM-volume_group_check_only.patch
 Patch2:		bz1552330-vdo-vol.patch
@@ -127,39 +119,50 @@ Patch32:	bz1642027-nfsserver-var-lib-nfs-fix.patch
 Patch33:	bz1662466-vdo-vol-fix-monitor-action.patch
 Patch34:	bz1643307-LVM-activate-dont-fail-initial-probe.patch
 Patch35:	bz1658664-LVM-activate-dont-require-locking_type.patch
-Patch36:	bz1710058-Squid-1-fix-pidfile-issue.patch
-Patch37:	bz1710063-1-gcp-vpc-move-route-vip-fix-python3-encoding.patch
-Patch38:	bz1710061-aws-vpc-move-ip-avoid-possible-race-condition.patch
-Patch39:	bz1714104-aws-vpc-move-ip-1-multi-route-table-support.patch
-Patch40:	bz1714104-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
-Patch41:	bz1710058-Squid-2-dont-run-pgrep-without-PID.patch
-Patch42:	bz1734062-podman-1-avoid-double-inspect-call.patch
-Patch43:	bz1734062-podman-2-improve-monitor-action.patch
-Patch44:	bz1734062-podman-3-remove-docker-remnant.patch
-Patch45:	bz1734062-podman-4-use-exec-to-avoid-performance-issues.patch
-Patch46:	bz1734067-CTDB-1-explicitly-use-bash-shell.patch
-Patch47:	bz1734067-CTDB-2-add-ctdb_max_open_files-parameter.patch
-Patch48:	bz1734067-CTDB-3-fixes.patch
-Patch49:	bz1734067-CTDB-4-add-v4.9-support.patch
-Patch50:	bz1738303-podman-drop-in-support.patch
-Patch51:	bz1746148-redis-mute-password-warning.patch
-Patch52:	bz1746148-rabbitmq-cluster-1-monitor-mnesia-status.patch
-Patch53:	bz1746148-rabbitmq-cluster-2-fail-when-in-minority-partition.patch
-Patch54:	bz1746148-rabbitmq-cluster-3-fix-stop-regression.patch
-Patch55:	bz1746148-rabbitmq-cluster-4-retry-start-cluster-join-fails.patch
-Patch56:	bz1746148-rabbitmq-cluster-5-ensure-node-attribures-removed.patch
-Patch57:	bz1746148-rabbitmq-cluster-6-debug-log-mnesia-query-fails.patch
-Patch58:	bz1746148-rabbitmq-cluster-7-suppress-additional-output.patch
+Patch36:	bz1689184-Squid-1-fix-pidfile-issue.patch
+Patch37:	bz1667414-1-LVM-activate-support-LVs-from-same-VG.patch
+Patch38:	bz1667414-2-LVM-activate-only-count-volumes.patch
+Patch39:	bz1666691-tomcat-use-systemd-when-catalina.sh-unavailable.patch
+Patch40:	bz1693662-aws-vpc-move-ip-avoid-possible-race-condition.patch
+Patch41:	bz1695656-gcp-vpc-move-route-vip-fix-python3-encoding.patch
+Patch42:	bz1697559-aws-vpc-move-ip-1-multi-route-table-support.patch
+Patch43:	bz1697559-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
+Patch44:	bz1669140-Route-make-family-parameter-optional.patch
+Patch45:	bz1683548-redis-mute-password-warning.patch
+Patch46:	bz1692413-1-iSCSITarget-create-iqn-when-it-doesnt-exist.patch
+Patch47:	bz1689184-Squid-2-dont-run-pgrep-without-PID.patch
+Patch48:	bz1707969-1-ocf_log-do-not-log-debug-when-HA_debug-unset.patch
+Patch49:	bz1707969-2-ocf_is_true-add-True-to-regexp.patch
+Patch50:	bz1717759-Filesystem-remove-notify-action-from-metadata.patch
+Patch51:	bz1719684-dhcpd-keep-SELinux-context-chroot.patch
+Patch52:	bz1718219-podman-1-avoid-double-inspect-call.patch
+Patch53:	bz1718219-podman-2-improve-monitor-action.patch
+Patch54:	bz1718219-podman-3-remove-docker-remnant.patch
+Patch55:	bz1718219-podman-4-use-exec-to-avoid-performance-issues.patch
+Patch56:	bz1730455-LVM-activate-fix-monitor-hang.patch
+Patch57:	bz1732867-CTDB-1-explicitly-use-bash-shell.patch
+Patch58:	bz1732867-CTDB-2-add-ctdb_max_open_files-parameter.patch
+Patch59:	bz1732867-CTDB-3-fixes.patch
+Patch60:	bz1732867-CTDB-4-add-v4.9-support.patch
+Patch61:	bz1692413-2-iSCSILogicalUnit-create-acls-fix.patch
+Patch62:	bz1736746-podman-drop-in-support.patch
+Patch63:	bz1692960-mysql-galera-runuser-su-to-avoid-dac_override.patch
+Patch64:	bz1745713-rabbitmq-cluster-1-monitor-mnesia-status.patch
+Patch65:	bz1745713-rabbitmq-cluster-2-fail-when-in-minority-partition.patch
+Patch66:	bz1745713-rabbitmq-cluster-3-fix-stop-regression.patch
+Patch67:	bz1745713-rabbitmq-cluster-4-retry-start-cluster-join-fails.patch
+Patch68:	bz1745713-rabbitmq-cluster-5-ensure-node-attribures-removed.patch
+Patch69:	bz1745713-rabbitmq-cluster-6-debug-log-mnesia-query-fails.patch
+Patch70:	bz1745713-rabbitmq-cluster-7-suppress-additional-output.patch
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
 Patch1001:	8-google-cloud-sdk-fixes.patch
 Patch1002:	9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
 Patch1003:	10-gcloud-support-info.patch
-Patch1004:	bz1710060-gcloud-dont-detect-python2.patch
+Patch1004:	bz1691456-gcloud-dont-detect-python2.patch
 Patch1005:	aliyun-vpc-move-ip-4-bundled.patch
 Patch1006:	python3-syntax-fixes.patch
 Patch1007:	aliyuncli-python3-fixes.patch
-Patch1008:	bz1710063-2-oauth2client-fix-python3-encoding.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -199,6 +202,9 @@ Requires: /usr/sbin/lvm
 
 # nfsserver / netfs.sh
 Requires: /usr/sbin/rpc.nfsd /sbin/rpc.statd /usr/sbin/rpc.mountd
+
+# ocf.py
+Requires: python3
 
 # rgmanager
 %if %{with rgmanager}
@@ -266,7 +272,6 @@ Provides:	bundled(python-appdirs) = 1.4.0
 Provides:	bundled(python-argparse) = 1.2.1
 Provides:	bundled(python-chardet) = 2.3.0
 Provides:	bundled(python-dulwich) = 0.10.2
-Provides:	bundled(python-httplib2) = 0.11.3
 Provides:	bundled(python-ipaddress) = 1.0.16
 Provides:	bundled(python-ipaddr) = 2.1.11
 Provides:	bundled(python-mako) = 1.0.7
@@ -288,41 +293,6 @@ Provides:	bundled(%{pyroute2}) = %{pyroute2_version}
 %description gcp
 The Google Cloud Platform resource agents allows Google Cloud
 Platform instances to be managed in a cluster environment.
-%endif
-
-%ifarch x86_64 ppc64le
-%package sap
-License:	GPLv2+
-Summary:	SAP cluster resource agents and connector script
-%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
-Group:		System Environment/Base
-%else
-Group:		Productivity/Clustering/HA
-%endif
-Requires:	%{name} = %{version}-%{release}
-Requires:	perl
-
-%description sap
-The SAP resource agents and connector script interface with
-Pacemaker to allow SAP instances to be managed in a cluster
-environment.
-%endif
-
-%ifarch x86_64 ppc64le
-%package sap-hana
-License:	GPLv2+
-Summary:	SAP HANA cluster resource agents
-%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
-Group:		System Environment/Base
-%else
-Group:		Productivity/Clustering/HA
-%endif
-Requires:	%{name} = %{version}-%{release}
-Requires:	perl
-
-%description sap-hana
-The SAP HANA resource agents interface with  Pacemaker to allow
-SAP instances to be managed in a cluster environment.
 %endif
 
 %prep
@@ -371,9 +341,9 @@ exit 1
 %patch35 -p1
 %patch36 -p1
 %patch37 -p1
-%patch38 -p1 -F2
+%patch38 -p1
 %patch39 -p1
-%patch40 -p1
+%patch40 -p1 -F2
 %patch41 -p1
 %patch42 -p1
 %patch43 -p1
@@ -382,8 +352,8 @@ exit 1
 %patch46 -p1
 %patch47 -p1
 %patch48 -p1
-%patch49 -p1 -F1
-%patch50 -p1 -F2
+%patch49 -p1
+%patch50 -p1
 %patch51 -p1
 %patch52 -p1
 %patch53 -p1
@@ -392,14 +362,21 @@ exit 1
 %patch56 -p1
 %patch57 -p1
 %patch58 -p1
+%patch59 -p1
+%patch60 -p1 -F1
+%patch61 -p1
+%patch62 -p1 -F2
+%patch63 -p1
+%patch64 -p1
+%patch65 -p1
+%patch66 -p1
+%patch67 -p1
+%patch68 -p1
+%patch69 -p1
+%patch70 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
-
-# add SAPHana agents to Makefile.am
-mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
-sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\' heartbeat/Makefile.am
-sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\' doc/man/Makefile.am
 
 # bundles
 mkdir -p %{bundled_lib_dir}/gcp
@@ -407,7 +384,7 @@ mkdir -p %{bundled_lib_dir}/aliyun
 
 # google-cloud-sdk bundle
 %ifarch x86_64
-tar -xzf %SOURCE3 -C %{bundled_lib_dir}/gcp
+tar -xzf %SOURCE1 -C %{bundled_lib_dir}/gcp
 # gcp*: append bundled-directory to search path, gcloud-ra
 %patch1000 -p1
 # google-cloud-sdk fixes
@@ -479,7 +456,7 @@ cp %{googlecloudsdk_dir}/lib/third_party/apitools/LICENSE %{googlecloudsdk}_apit
 cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloudsdk}_containerregistry_LICENSE
 
 # python-pyroute2 bundle
-tar -xzf %SOURCE4 -C %{bundled_lib_dir}/gcp
+tar -xzf %SOURCE2 -C %{bundled_lib_dir}/gcp
 mv %{bundled_lib_dir}/gcp/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
 cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
 cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
@@ -487,7 +464,7 @@ cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
 cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
 
 # python-colorama bundle
-tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE3 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{colorama}-%{colorama_version} %{colorama_dir}
 cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
 cp %{colorama_dir}/README.rst %{colorama}_README.rst
@@ -498,28 +475,28 @@ rm -rf *.egg-info
 popd
 
 # python-pycryptodome bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE4 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE9 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE10 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
@@ -529,9 +506,6 @@ cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
 # aliyun Python 3 fixes
 %patch1006 -p1
 %patch1007 -p1
-
-# google-cloud-sdk oauth2client fix Python 3 encoding issue
-%patch1008 -p1
 %endif
 
 %build
@@ -623,8 +597,6 @@ make install DESTDIR=%{buildroot}
 
 # byte compile ocf.py
 %py_byte_compile %{__python3} %{buildroot}%{_usr}/lib/ocf/lib/heartbeat
-
-mv %{sap_script_prefix}-%{sap_script_hash}/redhat/sap_redhat_cluster_connector %{buildroot}/%{_sbindir}
 
 # google-cloud-sdk bundle
 %ifarch x86_64
@@ -748,13 +720,18 @@ rm -rf %{buildroot}
 ###
 # Supported, but in another sub package
 ###
-%exclude %{_sbindir}/sap_redhat_cluster_connector
-%exclude /usr/lib/ocf/resource.d/heartbeat/SAP*
-%exclude /usr/lib/ocf/lib/heartbeat/sap*
-%exclude %{_mandir}/man7/*SAP*
+%exclude /usr/lib/ocf/resource.d/heartbeat/aliyun-vpc-move-ip*
+%exclude %{_mandir}/man7/*aliyun-vpc-move-ip*
 %exclude /usr/lib/ocf/resource.d/heartbeat/gcp*
 %exclude %{_mandir}/man7/*gcp*
 %exclude /usr/lib/%{name}/%{bundled_lib_dir}
+
+###
+# Moved to separate packages
+###
+%exclude /usr/lib/ocf/resource.d/heartbeat/SAP*
+%exclude /usr/lib/ocf/lib/heartbeat/sap*
+%exclude %{_mandir}/man7/*SAP*
 
 ###
 # Unsupported
@@ -940,66 +917,108 @@ ccs_update_schema > /dev/null 2>&1 ||:
 /usr/lib/%{name}/%{bundled_lib_dir}/gcp
 %endif
 
-%ifarch x86_64 ppc64le
-%files sap
-%defattr(-,root,root)
-%{_sbindir}/sap_redhat_cluster_connector
-/usr/lib/ocf/resource.d/heartbeat/SAP*
-/usr/lib/ocf/lib/heartbeat/sap*
-%{_mandir}/man7/*SAP*
-%exclude %{_mandir}/man7/*SAPHana*
-%exclude /usr/lib/ocf/resource.d/heartbeat/SAPHana*
-%endif
-
-%ifarch x86_64 ppc64le
-%files sap-hana
-%defattr(-,root,root)
-/usr/lib/ocf/resource.d/heartbeat/SAPHana*
-%{_mandir}/man7/*SAPHana*
-%endif
-
 %changelog
-* Wed Aug 28 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.6
+* Tue Aug 27 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-33
 - rabbitmq-cluster: fail monitor when node is in minority partition,
   fix stop regression, retry start when cluster join fails, ensure
   node attributes are removed
 
-  Resolves: rhbz#1746148
+  Resolves: rhbz#1745713
 
-* Wed Aug  7 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.5
+* Mon Aug 12 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-32
+- mysql/galera: use runuser/su to avoid using DAC_OVERRIDE
+
+  Resolves: rhbz#1692960
+
+* Wed Aug  7 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-31
 - podman: add drop-in dependency support
 
-  Resolves: rhbz#1738303
+  Resolves: rhbz#1736746
 
-* Tue Jul 30 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.4
-- podman: fixes to avoid bundle resources restarting when probing
-  takes too long
+* Wed Jul 31 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-30
+- iSCSITarget/iSCSILogicalUnit: only create iqn/acls when it doesnt
+  exist
+
+  Resolves: rhbz#1692413
+
+* Tue Jul 30 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-29
 - CTDB: add support for v4.9+
 
-  Resolves: rhbz#1734062
-  Resolves: rhbz#1734067
+  Resolves: rhbz#1732867
 
-* Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.3
+* Tue Jul 23 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-28
+- podman: fixes to avoid bundle resources restarting when probing
+  takes too long
+- LVM-activate: fix monitor to avoid hang caused by validate-all call
+
+  Resolves: rhbz#1718219
+  Resolves: rhbz#1730455
+
+* Wed Jun 19 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-27
+- ocf_log: do not log debug messages when HA_debug unset
+- Filesystem: remove notify-action from metadata
+- dhcpd keep SELinux context in chroot
+
+  Resolves: rhbz#1707969
+  Resolves: rhbz#1717759
+  Resolves: rhbz#1719684
+
+* Tue Jun 11 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-26
+- sap/sap-hana: split subpackages into separate packages
+
+  Resolves: rhbz#1705767
+
+* Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-24
 - Squid: fix PID file issue
 
-  Resolves: rhbz#1710058
+  Resolves: rhbz#1689184
 
-* Wed May 29 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.2
-- gcp-vpc-move-route/gcp-vpc-move-vip: fix Python 3 encoding issue
+* Tue May 28 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-23
+- Route: make family parameter optional
+- redis: mute password warning
+
+  Resolves: rhbz#1669140
+  Resolves: rhbz#1683548
+
+* Thu May 23 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-22
 - aws-vpc-move-ip: add multi route-table support and fix issue
   w/multiple NICs
 
-  Resolves: rhbz#1710063
-  Resolves: rhbz#1714104
+  Resolves: rhbz#1697559
 
-* Wed May 15 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17.1
-- gcloud-ra: fix Python 3 issue and remove Python 2 detection
-- aliyuncli-ra: upgrade bundled python-aliyun-sdk-core and fix Python 3 issues
+* Fri Apr  5 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-21
+- gcp-vpc-move-route/gcp-vpc-move-vip: fix Python 3 encoding issue
+
+  Resolves: rhbz#1695656
+
+* Mon Apr  1 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-20
+- LVM/clvm: remove manpages for excluded agents
 - aws-vpc-move-ip: use "--query" to avoid a possible race condition
+- gcloud-ra: fix Python 3 issue and remove Python 2 detection
 
-  Resolves: rhbz#1710060
-  Resolves: rhbz#1710057
-  Resolves: rhbz#1710061
+  Resolves: rhbz#1694392
+  Resolves: rhbz#1693662
+  Resolves: rhbz#1691456
+
+* Thu Mar 21 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-19
+- Add CI gating tests
+- LVM-activate: support LVs from same VG
+- tomcat: use systemd when catalina.sh is unavailable
+- Fixed python-devel/perl build dependencies
+
+  Resolves: rhbz#1682136
+  Resolves: rhbz#1667414
+  Resolves: rhbz#1666691
+  Resolves: rhbz#1595854
+
+* Thu Mar  7 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-18
+- aliyun-vpc-move-ip: exclude from main package
+- aliyuncli-ra: upgrade bundled python-aliyun-sdk-core and fix Python 3 issues
+- ocf.py: byte compile
+
+  Resolves: rhbz#1677204
+  Resolves: rhbz#1677981
+  Resolves: rhbz#1678874
 
 * Tue Feb  5 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-17
 - LVM-activate: dont require locking_type
