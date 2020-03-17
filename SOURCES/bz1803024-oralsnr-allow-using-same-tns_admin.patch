@@ -1,0 +1,23 @@
+From 2e288c233dc3b67d1845d5fdb8f857e0d7377820 Mon Sep 17 00:00:00 2001
+From: Oyvind Albrigtsen <oalbrigt@redhat.com>
+Date: Wed, 12 Feb 2020 10:32:17 +0100
+Subject: [PATCH] oralsnr: allow using the tns_admin directory for different
+ listeners
+
+---
+ heartbeat/oralsnr | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/heartbeat/oralsnr b/heartbeat/oralsnr
+index 08fb8ae11..1ecf8fca8 100755
+--- a/heartbeat/oralsnr
++++ b/heartbeat/oralsnr
+@@ -116,7 +116,7 @@ Defaults to LISTENER.
+ <content type="string" default="${OCF_RESKEY_listener_default}" />
+ </parameter>
+ 
+-<parameter name="tns_admin" required="0" unique="1">
++<parameter name="tns_admin" required="0" unique="0">
+ <longdesc lang="en">
+ 	Full path to the directory that contains the Oracle
+ 	listener tnsnames.ora configuration file.  The shell
