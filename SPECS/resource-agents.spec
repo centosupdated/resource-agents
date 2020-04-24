@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	48%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -188,6 +188,23 @@ Patch101:	bz1744224-IPsrcaddr-4-fix-hardcoded-device.patch
 Patch102:	bz1792196-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
 Patch103:	bz1808468-1-lvmlockd-fix-conditionals.patch
 Patch104:	bz1808468-2-remove-locking_type.patch
+Patch105:	bz1759115-aws-vpc-route53-1-update.patch
+Patch106:	bz1804658-azure-lb-1-remove-status-metadata.patch
+Patch107:	bz1804658-azure-lb-2-add-socat-support.patch
+Patch108:	bz1810466-aws-vpc-move-ip-1-add-routing_table_role.patch
+Patch109:	bz1810466-aws-vpc-move-ip-2-update-metadata.patch
+Patch110:	bz1792237-redis-1-fix-validate-all.patch
+Patch111:	bz1792237-redis-2-run-validate-during-start.patch
+Patch112:	bz1817432-use-safe-temp-file-location.patch
+Patch113:	bz1817598-ocf_is_clone-1-fix-clone-max-can-be-0.patch
+Patch114:	bz1817598-ocf_is_clone-2-update-comment.patch
+Patch115:	bz1819021-aws-vpc-move-ip-delete-remaining-route-entries.patch
+Patch116:	bz1759115-aws-vpc-route53-2-add-public-and-secondary-ip-support.patch
+Patch117:	bz1633251-gcp-pd-move-1.patch
+Patch118:	bz1633251-gcp-pd-move-2-use-OCF_FUNCTIONS_DIR.patch
+Patch119:	bz1633251-gcp-pd-move-3-add-stackdriver_logging-to-metadata.patch
+Patch120:	bz1819965-1-ocf.py-update.patch
+Patch121:	bz1819965-2-azure-events.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -441,6 +458,23 @@ exit 1
 %patch102 -p1
 %patch103 -p1
 %patch104 -p1
+%patch105 -p1
+%patch106 -p1
+%patch107 -p1
+%patch108 -p1
+%patch109 -p1
+%patch110 -p1
+%patch111 -p1
+%patch112 -p1
+%patch113 -p1
+%patch114 -p1
+%patch115 -p1
+%patch116 -p1
+%patch117 -p1
+%patch118 -p1
+%patch119 -p1
+%patch120 -p1
+%patch121 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -827,7 +861,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/Xen
 %exclude /usr/lib/ocf/resource.d/heartbeat/anything
 %exclude /usr/lib/ocf/resource.d/heartbeat/asterisk
-%exclude /usr/lib/ocf/resource.d/heartbeat/aws-vpc-route53
 %exclude /usr/lib/ocf/resource.d/heartbeat/dnsupdate
 %exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
 %exclude /usr/lib/ocf/resource.d/heartbeat/fio
@@ -890,7 +923,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_Xen.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_anything.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_asterisk.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_aws-vpc-route53.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_dnsupdate.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
@@ -985,6 +1017,37 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Apr 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-48
+- gcp-pd-move: new resource agent for Google Cloud
+- azure-events: new resource agent for Azure
+
+  Resolves: rhbz#1633251
+  Resolves: rhbz#1819965
+
+* Mon Apr  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-47
+- Add aws-vpc-route53 agent
+- aws-vpc-move-ip: delete remaining route entries
+
+  Resolves: rhbz#1759115
+  Resolves: rhbz#1819021
+
+* Fri Mar 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46
+- use safe temp file location
+- ocf-shellfuncs: ocf_is_clone(): fix to return true when clone-max
+  is set to 0
+
+  Resolves: rhbz#1817432
+  Resolves: rhbz#1817598
+
+* Wed Mar 18 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-45
+- azure-lb: support using socat instead of nc
+- aws-vpc-move-ip: add "routing_table_role" parameter
+- redis: fix validate-all action and run it during start
+
+  Resolves: rhbz#1804658
+  Resolves: rhbz#1810466
+  Resolves: rhbz#1792237
+
 * Fri Mar  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44
 - lvmlockd: automatically remove locking_type from lvm.conf for LVM
   v2.03+
