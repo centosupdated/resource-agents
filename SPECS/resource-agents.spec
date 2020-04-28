@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	33%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -154,6 +154,41 @@ Patch67:	bz1745713-rabbitmq-cluster-4-retry-start-cluster-join-fails.patch
 Patch68:	bz1745713-rabbitmq-cluster-5-ensure-node-attribures-removed.patch
 Patch69:	bz1745713-rabbitmq-cluster-6-debug-log-mnesia-query-fails.patch
 Patch70:	bz1745713-rabbitmq-cluster-7-suppress-additional-output.patch
+Patch71:	bz1695039-LVM-activate-return-NOT_RUNNING-rejoin-cluster.patch
+Patch72:	bz1738428-LVM-activate-detect-volume-without-reboot.patch
+Patch73:	bz1744103-Filesystem-1-monitor-symlink-support.patch
+Patch74:	bz1744103-Filesystem-2-add-symlink-support.patch
+Patch75:	bz1744103-Filesystem-3-fix-umount-disk-failure.patch
+Patch76:	bz1744103-Filesystem-4-fix-readlink-issue.patch
+Patch77:	bz1744140-Filesystem-1-avoid-corrupt-mount-list.patch
+Patch78:	bz1744140-Filesystem-2-prevent-killing-bind-mount.patch
+Patch79:	bz1744140-Filesystem-3-improved-bind-mount-check.patch
+Patch80:	bz1757837-IPsrcaddr-fix-regression-without-NetworkManager.patch
+Patch81:	bz1744224-IPsrcaddr-1-add-destination-and-table-parameters.patch
+Patch82:	bz1748768-docker-fix-stop-issues.patch
+Patch83:	bz1750261-Route-1-dont-fence-when-parameters-not-set.patch
+Patch84:	bz1750352-rabbitmq-cluster-restore-users-single-node-mode.patch
+Patch85:	bz1751700-IPaddr2-1-sanitize-IPv6-IPs.patch
+Patch86:	bz1751700-IPaddr2-2-return-empty-when-sanitation-fails.patch
+Patch87:	bz1751962-nfsserver-1-systemd-perf-improvements.patch
+Patch88:	bz1751962-nfsserver-2-systemd-use-no-legend.patch
+Patch89:	bz1755760-NovaEvacuate-evacuate_delay.patch
+Patch90:	bz1750261-Route-2-validate-start-validate-all.patch
+Patch91:	bz1741843-LVM-activate-partial-activation.patch
+Patch92:	bz1764888-exportfs-allow-same-fsid.patch
+Patch93:	bz1765128-mysql-galera-fix-incorrect-rc.patch
+Patch94:	bz1741042-IPaddr2-add-noprefixroute-parameter.patch
+Patch95:	bz1744224-IPsrcaddr-2-local-rule-destination-fixes.patch
+Patch96:	bz1788889-podman-improve-image-exist-check.patch
+Patch97:	bz1744224-IPsrcaddr-3-fix-probe-issues.patch
+Patch98:	bz1767916-IPaddr2-clusterip-not-supported.patch
+Patch99:	bz1777381-Filesystem-1-refresh-UUID.patch
+Patch100:	bz1777381-Filesystem-2-udev-settle.patch
+Patch101:	bz1744224-IPsrcaddr-4-fix-hardcoded-device.patch
+Patch102:	bz1792196-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
+Patch103:	bz1808468-1-lvmlockd-fix-conditionals.patch
+Patch104:	bz1808468-2-remove-locking_type.patch
+
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
 Patch1001:	8-google-cloud-sdk-fixes.patch
@@ -301,8 +336,6 @@ Platform instances to be managed in a cluster environment.
 exit 1
 %endif
 %setup -q -n %{upstream_prefix}-%{upstream_version}
-%setup -T -D -a 1 -n %{upstream_prefix}-%{upstream_version}
-%setup -T -D -a 2 -n %{upstream_prefix}-%{upstream_version}
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
@@ -374,6 +407,40 @@ exit 1
 %patch68 -p1
 %patch69 -p1
 %patch70 -p1
+%patch71 -p1
+%patch72 -p1
+%patch73 -p1
+%patch74 -p1
+%patch75 -p1
+%patch76 -p1
+%patch77 -p1
+%patch78 -p1
+%patch79 -p1
+%patch80 -p1
+%patch81 -p1
+%patch82 -p1
+%patch83 -p1
+%patch84 -p1
+%patch85 -p1
+%patch86 -p1
+%patch87 -p1
+%patch88 -p1
+%patch89 -p1
+%patch90 -p1
+%patch91 -p1
+%patch92 -p1
+%patch93 -p1
+%patch94 -p1 -F2
+%patch95 -p1
+%patch96 -p1
+%patch97 -p1
+%patch98 -p1
+%patch99 -p1
+%patch100 -p1
+%patch101 -p1
+%patch102 -p1
+%patch103 -p1
+%patch104 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -798,8 +865,8 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/rsyslog
 %exclude /usr/lib/ocf/resource.d/heartbeat/vsftpd
 %exclude /usr/lib/ocf/resource.d/heartbeat/ZFS
-%exclude %{_mandir}/man7/ocf_heartbeat_clvm
-%exclude %{_mandir}/man7/ocf_heartbeat_LVM
+%exclude %{_mandir}/man7/ocf_heartbeat_clvm.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_LVM.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ClusterMon.7.gz
@@ -889,7 +956,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
 %ifarch x86_64
 %files aliyun
-%doc %{aliyuncli}_README.rst %{colorama}_README.rst %{pycryptodome}_README.rst aliyun*_README*
+%doc aliyun*_README* %{colorama}_README.rst %{pycryptodome}_README.rst
 %license %{aliyuncli}_LICENSE %{colorama}_LICENSE.txt %{pycryptodome}_LICENSE.rst
 %defattr(-,root,root)
 /usr/lib/ocf/resource.d/heartbeat/aliyun-vpc-move-ip*
@@ -918,6 +985,77 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Mar  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44
+- lvmlockd: automatically remove locking_type from lvm.conf for LVM
+  v2.03+
+
+  Resolves: rhbz#1808468
+
+* Tue Jan 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-43
+- rabbitmq-cluster: delete nodename when stop fails
+
+  Resolves: rhbz#1792196
+
+* Thu Jan 23 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-42
+- IPsrcaddr: add destination and table parameters
+
+  Resolves: rhbz#1744224
+
+* Mon Jan 13 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-40
+- podman: improve image exist check
+- IPaddr2: add CLUSTERIP not supported info to metadata/manpage
+- Filesystem: refresh UUID if block device doesnt exist
+
+  Resolves: rhbz#1788889
+  Resolves: rhbz#1767916
+  Resolves: rhbz#1777381
+
+* Wed Nov 27 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-38
+- IPaddr2: add noprefixroute parameter
+
+  Resolves: rhbz#1741042
+
+* Wed Nov 13 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-36
+- exportfs: allow multiple exports with same fsid
+- mysql/galera: fix incorrect rc
+
+  Resolves: rhbz#1764888
+  Resolves: rhbz#1765128
+
+* Mon Oct 14 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-35
+- Route: dont fence when parameters not set
+- LVM-activate: add partial-activation support
+
+  Resolves: rhbz#1750261
+  Resolves: rhbz#1741843
+
+* Wed Oct  2 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-34
+- LVM/clvm: remove manpages for excluded agents
+- LVM-activate: return NOT_RUNNING when node rejoins cluster
+- LVM-activate: detect systemid volume without reboot
+- Filesystem: add symlink support
+- Filesystem: avoid corrupt mount-list and dont kill incorrect processes
+  for bind-mounts
+- IPsrcaddr: make proto optional to fix regression when used without
+  NetworkManager
+- docker: fix stop issues
+- rabbitmq-cluster: also restore users in single node mode
+- IPaddr2: sanitize compressed IPv6 IPs
+- nfsserver: systemd performance improvements
+- NovaEvacuate: add "evacuate_delay" parameter
+
+  Resolves: rhbz#1694392
+  Resolves: rhbz#1695039
+  Resolves: rhbz#1738428
+  Resolves: rhbz#1744103
+  Resolves: rhbz#1744140
+  Resolves: rhbz#1757837
+  Resolves: rhbz#1748768
+  Resolves: rhbz#1750352
+  Resolves: rhbz#1751700
+  Resolves: rhbz#1751962
+  Resolves: rhbz#1755760
+
 * Tue Aug 27 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-33
 - rabbitmq-cluster: fail monitor when node is in minority partition,
   fix stop regression, retry start when cluster join fails, ensure
@@ -992,11 +1130,9 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1695656
 
 * Mon Apr  1 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-20
-- LVM/clvm: remove manpages for excluded agents
 - aws-vpc-move-ip: use "--query" to avoid a possible race condition
 - gcloud-ra: fix Python 3 issue and remove Python 2 detection
 
-  Resolves: rhbz#1694392
   Resolves: rhbz#1693662
   Resolves: rhbz#1691456
 
