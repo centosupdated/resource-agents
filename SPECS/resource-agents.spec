@@ -45,7 +45,7 @@
 %global sap_script_package_hash f3644f5
 
 %global saphana_prefix SAPHanaSR
-%global saphana_hash 2067519
+%global saphana_version d1dde99
 
 %global saphana_scaleout_prefix SAPHanaSR-ScaleOut
 %global saphana_scaleout_hash a77e8c6
@@ -95,7 +95,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	46%{?dist}
+Release:	46%{?dist}.1
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -106,7 +106,7 @@ Group:		Productivity/Clustering/HA
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{sap_script_prefix}-%{sap_script_hash}.tar.gz
 Source2:	%{sap_script_package_prefix}-%{sap_script_package_hash}.tar.gz
-Source3:	%{saphana_prefix}-%{saphana_hash}.tar.gz
+Source3:	%{saphana_prefix}-%{saphana_version}.tar.gz
 Source4:	%{saphana_scaleout_prefix}-%{saphana_scaleout_hash}.tar.gz
 Source5:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
 Source6:	%{pyroute2}-%{pyroute2_version}.tar.gz
@@ -178,23 +178,25 @@ Patch57:	bz1719443-CTDB-1-fixes.patch
 Patch58:	bz1719443-CTDB-2-add-v4.9-support.patch
 Patch59:	bz1732873-LVM-activate-fix-monitor-hang.patch
 Patch60:	bz1598969-2-iSCSILogicalUnit-create-acls-fix.patch
-Patch61:	bz1642067-SAPHanaTopology-make-multi-instance-aware.patch
-Patch62:	bz1582685-IPsrcaddr-1-add-destination-and-table-parameters.patch
-Patch63:	bz1726736-Route-1-dont-fence-when-parameters-not-set.patch
-Patch64:	bz1746266-docker-1-fail-gracefully-when-not-running.patch
-Patch65:	bz1746266-docker-2-improve-daemon-check.patch
-Patch66:	bz1746266-docker-3-fix-stop-return-code.patch
-Patch67:	bz1744467-rabbitmq-cluster-restore-users-single-node-mode.patch
-Patch68:	bz1528365-IPaddr2-1-sanitize-IPv6-IPs.patch
-Patch69:	bz1528365-IPaddr2-2-return-empty-when-sanitation-fails.patch
-Patch70:	bz1740069-NovaEvacuate-evacuate_delay.patch
-Patch71:	bz1757753-nfsserver-1-systemd-perf-improvements.patch
-Patch72:	bz1757753-nfsserver-2-systemd-use-no-legend.patch
-Patch73:	bz1695041-LVM-activate-return-NOT_RUNNING-rejoin-cluster.patch
-Patch74:	bz1726736-Route-2-validate-start-validate-all.patch
-Patch75:	bz1582685-IPsrcaddr-2-local-rule-destination-fixes.patch
-Patch76:	bz1582685-IPsrcaddr-3-fix-probe-issues.patch
-Patch77:	bz1582685-IPsrcaddr-4-fix-hardcoded-device.patch
+Patch61:	bz1582685-IPsrcaddr-1-add-destination-and-table-parameters.patch
+Patch62:	bz1726736-Route-1-dont-fence-when-parameters-not-set.patch
+Patch63:	bz1746266-docker-1-fail-gracefully-when-not-running.patch
+Patch64:	bz1746266-docker-2-improve-daemon-check.patch
+Patch65:	bz1746266-docker-3-fix-stop-return-code.patch
+Patch66:	bz1744467-rabbitmq-cluster-restore-users-single-node-mode.patch
+Patch67:	bz1528365-IPaddr2-1-sanitize-IPv6-IPs.patch
+Patch68:	bz1528365-IPaddr2-2-return-empty-when-sanitation-fails.patch
+Patch69:	bz1740069-NovaEvacuate-evacuate_delay.patch
+Patch70:	bz1757753-nfsserver-1-systemd-perf-improvements.patch
+Patch71:	bz1757753-nfsserver-2-systemd-use-no-legend.patch
+Patch72:	bz1695041-LVM-activate-return-NOT_RUNNING-rejoin-cluster.patch
+Patch73:	bz1726736-Route-2-validate-start-validate-all.patch
+Patch74:	bz1582685-IPsrcaddr-2-local-rule-destination-fixes.patch
+Patch75:	bz1582685-IPsrcaddr-3-fix-probe-issues.patch
+Patch76:	bz1582685-IPsrcaddr-4-fix-hardcoded-device.patch
+Patch77:	bz1803801-exportfs-allow-same-fsid.patch
+Patch78:	bz1803799-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
+Patch79:	bz1803025-oralsnr-allow-using-same-tns_admin.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -389,7 +391,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.163.2
-Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -409,7 +411,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -511,14 +513,19 @@ exit 1
 %patch75 -p1
 %patch76 -p1
 %patch77 -p1
+%patch78 -p1
+%patch79 -p1 -F1
 
 # add SAPHana agents to Makefile.am
-mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
+mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
 mv %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/ra/SAPHanaController heartbeat
 mv %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/ra/SAPHanaTopology heartbeat/SAPHanaTopologyScaleOut
 sed -i -e 's/\(<resource-agent name="SAPHanaTopology\)/\1ScaleOut/' heartbeat/SAPHanaTopologyScaleOut
 sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\\n			SAPHanaController	\\\n			SAPHanaTopologyScaleOut	\\' heartbeat/Makefile.am
 sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\\n                          ocf_heartbeat_SAPHanaController.7 \\\n                          ocf_heartbeat_SAPHanaTopologyScaleOut.7 \\' doc/man/Makefile.am
+
+# change provider company
+sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
 
 # bundles
 mkdir -p %{bundled_lib_dir}
@@ -759,6 +766,9 @@ cp -rv %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/{run_check
 gzip %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/man/*.8
 cp %{sap_script_package_prefix}-%{sap_script_package_hash}/redhat/man/*.8.gz %{buildroot}/%{_mandir}/man8
 
+mkdir %{buildroot}/%{_datadir}/SAPHanaSR
+cp -r %{saphana_prefix}-%{saphana_version}/srHook %{buildroot}/%{_datadir}/SAPHanaSR
+
 install -m 0755 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/bin/{SAPHanaSR-monitor,SAPHanaSR-showAttr} %{buildroot}/%{_sbindir}
 mkdir %{buildroot}/%{_usr}/lib/SAPHanaSR-ScaleOut
 install -m 0444 %{saphana_scaleout_prefix}-%{saphana_scaleout_hash}/SAPHana/test/SAPHanaSRTools.pm %{buildroot}/%{_usr}/lib/SAPHanaSR-ScaleOut/SAPHanaSRTools.pm
@@ -900,6 +910,7 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/lib/heartbeat/sap*
 %exclude %{_mandir}/man7/*SAP*
 %exclude %{_mandir}/man8/*SAP*
+%exclude %{_datadir}/SAPHanaSR
 %exclude %{_usr}/lib/SAPHanaSR-ScaleOut
 %exclude %{_datadir}/SAPHanaSR-ScaleOut
 %exclude %{_mandir}/man8/sap_cluster_connector*
@@ -1116,6 +1127,8 @@ ccs_update_schema > /dev/null 2>&1 ||:
 /usr/lib/ocf/resource.d/heartbeat/SAPHanaTopology
 %{_mandir}/man7/*SAPHana.*
 %{_mandir}/man7/*SAPHanaTopology.*
+%{_datadir}/SAPHanaSR
+%exclude %{_datadir}/SAPHanaSR/srHook/SAPHanaSR.py?
 %endif
 
 %ifarch x86_64 ppc64le
@@ -1142,6 +1155,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Feb 18 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46.1
+- exportfs: allow multiple exports with same fsid
+- rabbitmq-cluster: delete nodename when stop fails
+- oralsnr: allow using same tns_admin directory for listeners
+- Rebase resource-agents-sap-hana to SAPHanaSR 0.154.0 upstream release.
+
+  Resolves: rhbz#1803801
+  Resolves: rhbz#1803799
+  Resolves: rhbz#1803025
+  Resolves: rhbz#1803916
+
 * Thu Jan 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46
 - IPsrcaddr: add destination and table parameters
 
