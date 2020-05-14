@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	48%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	50%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -205,6 +205,11 @@ Patch118:	bz1633251-gcp-pd-move-2-use-OCF_FUNCTIONS_DIR.patch
 Patch119:	bz1633251-gcp-pd-move-3-add-stackdriver_logging-to-metadata.patch
 Patch120:	bz1819965-1-ocf.py-update.patch
 Patch121:	bz1819965-2-azure-events.patch
+Patch122:	bz1759115-aws-vpc-route53-3-awscli-property.patch
+Patch123:	bz1744190-pgsql-1-set-primary-standby-initial-score.patch
+Patch124:	bz1744190-pgsql-2-improve-start-checks.patch
+Patch125:	bz1820523-exportfs-add-symlink-support.patch
+Patch126:	bz1832321-rabbitmq-cluster-increase-wait-timeout.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -475,6 +480,11 @@ exit 1
 %patch119 -p1
 %patch120 -p1
 %patch121 -p1
+%patch122 -p1
+%patch123 -p1
+%patch124 -p1
+%patch125 -p1
+%patch126 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1010,6 +1020,8 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*gcp-vpc-move-vip*
 /usr/lib/ocf/resource.d/heartbeat/gcp-vpc-move-route*
 %{_mandir}/man7/*gcp-vpc-move-route*
+/usr/lib/ocf/resource.d/heartbeat/gcp-pd-move*
+%{_mandir}/man7/*gcp-pd-move*
 # bundle
 %{_bindir}/gcloud-ra
 %dir /usr/lib/%{name}
@@ -1017,18 +1029,32 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
-* Thu Apr 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-48
+* Thu May  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-50
+- exportfs: add symlink support
+- rabbitmq-cluster: increase rabbitmqctl wait timeout during start
+
+  Resolves: rhbz#1820523
+  Resolves: rhbz#1832321
+
+* Tue Apr 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-49
 - gcp-pd-move: new resource agent for Google Cloud
+- aws-vpc-route53: new resource agent for AWS
+- pgsql: improve checks to prevent incorrect status, and set initial
+  score for primary and hot standby
+
+  Resolves: rhbz#1633251
+  Resolves: rhbz#1759115
+  Resolves: rhbz#1744190
+
+* Thu Apr 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-48
 - azure-events: new resource agent for Azure
 
   Resolves: rhbz#1633251
   Resolves: rhbz#1819965
 
 * Mon Apr  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-47
-- Add aws-vpc-route53 agent
 - aws-vpc-move-ip: delete remaining route entries
 
-  Resolves: rhbz#1759115
   Resolves: rhbz#1819021
 
 * Fri Mar 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46
