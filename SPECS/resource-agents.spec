@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -188,6 +188,7 @@ Patch101:	bz1744224-IPsrcaddr-4-fix-hardcoded-device.patch
 Patch102:	bz1792196-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
 Patch103:	bz1808468-1-lvmlockd-fix-conditionals.patch
 Patch104:	bz1808468-2-remove-locking_type.patch
+Patch105:	bz1822250-aws-vpc-move-ip-delete-remaining-route-entries.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -441,6 +442,7 @@ exit 1
 %patch102 -p1
 %patch103 -p1
 %patch104 -p1
+%patch105 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -985,6 +987,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Apr 15 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44.1
+- aws-vpc-move-ip: delete remaining route entries
+
+  Resolves: rhbz#1822250
+
 * Fri Mar  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44
 - lvmlockd: automatically remove locking_type from lvm.conf for LVM
   v2.03+
