@@ -1,0 +1,10 @@
+--- ClusterLabs-resource-agents-e711383f/heartbeat/gcp-pd-move.in	2020-05-28 14:46:28.396220588 +0200
++++ /home/oalbrigt/src/resource-agents/gcp-pd-move.rhel8	2020-05-28 14:16:25.845308597 +0200
+@@ -32,6 +32,7 @@
+ from ocf import logger
+ 
+ try:
++  sys.path.insert(0, '/usr/lib/resource-agents/bundled/gcp/google-cloud-sdk/lib/third_party')
+   import googleapiclient.discovery
+ except ImportError:
+   pass

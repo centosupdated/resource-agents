@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	50%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	53%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -210,6 +210,12 @@ Patch123:	bz1744190-pgsql-1-set-primary-standby-initial-score.patch
 Patch124:	bz1744190-pgsql-2-improve-start-checks.patch
 Patch125:	bz1820523-exportfs-add-symlink-support.patch
 Patch126:	bz1832321-rabbitmq-cluster-increase-wait-timeout.patch
+Patch127:	bz1818997-nfsserver-fix-nfsv4-only-support.patch
+Patch128:	bz1830716-NovaEvacuate-suppress-expected-error.patch
+Patch129:	bz1836945-db2-hadr-promote-standby-node.patch
+Patch130:	bz1633251-gcp-pd-move-4-fixes-and-improvements.patch
+Patch131:	bz1633251-gcp-pd-move-5-bundle.patch
+Patch132:	bz1839721-podman-force-rm-container-if-rm-fails.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -485,6 +491,12 @@ exit 1
 %patch124 -p1
 %patch125 -p1
 %patch126 -p1
+%patch127 -p1
+%patch128 -p1 -F2
+%patch129 -p1
+%patch130 -p1
+%patch131 -p1
+%patch132 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1029,6 +1041,25 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Jun  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-53
+- podman: force remove container if remove fails
+
+  Resolves: rhbz#1839721
+
+* Thu May 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-52
+- gcp-pd-move: new resource agent for Google Cloud
+
+  Resolves: rhbz#1633251
+
+* Wed May 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-51
+- nfsserver: fix NFSv4-only support
+- NovaEvacuate: suppress expected initial error message
+- db2 (HADR): promote standby node when master node disappears
+
+  Resolves: rhbz#1818997
+  Resolves: rhbz#1830716
+  Resolves: rhbz#1836945
+
 * Thu May  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-50
 - exportfs: add symlink support
 - rabbitmq-cluster: increase rabbitmqctl wait timeout during start
@@ -1037,12 +1068,10 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1832321
 
 * Tue Apr 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-49
-- gcp-pd-move: new resource agent for Google Cloud
 - aws-vpc-route53: new resource agent for AWS
 - pgsql: improve checks to prevent incorrect status, and set initial
   score for primary and hot standby
 
-  Resolves: rhbz#1633251
   Resolves: rhbz#1759115
   Resolves: rhbz#1744190
 
