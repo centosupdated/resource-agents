@@ -95,7 +95,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	46%{?dist}.1
+Release:	46%{?dist}.2
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -197,6 +197,11 @@ Patch76:	bz1582685-IPsrcaddr-4-fix-hardcoded-device.patch
 Patch77:	bz1803801-exportfs-allow-same-fsid.patch
 Patch78:	bz1803799-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
 Patch79:	bz1803025-oralsnr-allow-using-same-tns_admin.patch
+Patch80:	bz1834800-sap-cluster-connector-allow-dashes-underscores-in-nodenames.patch
+Patch81:	bz1834796-sap-hana-scaleout-1-timeouts-recommendations.patch
+Patch82:	bz1834796-sap-hana-scaleout-2-timeouts-recommendations.patch
+Patch83:	bz1834796-sap-hana-scaleout-3-fixes.patch
+Patch84:	bz1834796-sap-hana-scaleout-4-sapstartsrv-fix.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -390,8 +395,8 @@ SAP instances to be managed in a cluster environment.
 %package sap-hana-scaleout
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
-Version:	0.163.2
-Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Version:	0.164.0
+Release:	1%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -411,7 +416,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -515,6 +520,11 @@ exit 1
 %patch77 -p1
 %patch78 -p1
 %patch79 -p1 -F1
+%patch80 -p1
+%patch81 -p1
+%patch82 -p1
+%patch83 -p1
+%patch84 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -1155,6 +1165,14 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue May 12 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46.2
+- sap-cluster-connector: allow dashes/underscores in nodenames
+- sap-hana-scaleout: set default timeouts based on recommendations
+  and a couple of bugfixes
+
+  Resolves: rhbz#1834800
+  Resolves: rhbz#1834796
+
 * Tue Feb 18 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46.1
 - exportfs: allow multiple exports with same fsid
 - rabbitmq-cluster: delete nodename when stop fails
