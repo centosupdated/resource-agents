@@ -29,6 +29,10 @@
 %global googlecloudsdk		google-cloud-sdk
 %global googlecloudsdk_version	241.0.0
 %global googlecloudsdk_dir	%{bundled_lib_dir}/gcp/%{googlecloudsdk}
+# python-httplib2 bundle
+%global httplib2		httplib2
+%global httplib2_version	0.18.1
+%global httplib2_dir		%{bundled_lib_dir}/gcp/%{httplib2}
 # python-pyroute2 bundle
 %global pyroute2		pyroute2
 %global pyroute2_version	0.4.13
@@ -66,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	53%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	60%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -76,13 +80,14 @@ Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
-Source2:	%{pyroute2}-%{pyroute2_version}.tar.gz
-Source3:	%{colorama}-%{colorama_version}.tar.gz
-Source4:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source5:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source6:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source7:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source8:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source2:	%{httplib2}-%{httplib2_version}.tar.gz
+Source3:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source4:	%{colorama}-%{colorama_version}.tar.gz
+Source5:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source6:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source7:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source8:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source9:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		LVM-volume_group_check_only.patch
 Patch2:		bz1552330-vdo-vol.patch
@@ -208,7 +213,7 @@ Patch121:	bz1819965-2-azure-events.patch
 Patch122:	bz1759115-aws-vpc-route53-3-awscli-property.patch
 Patch123:	bz1744190-pgsql-1-set-primary-standby-initial-score.patch
 Patch124:	bz1744190-pgsql-2-improve-start-checks.patch
-Patch125:	bz1820523-exportfs-add-symlink-support.patch
+Patch125:	bz1820523-exportfs-1-add-symlink-support.patch
 Patch126:	bz1832321-rabbitmq-cluster-increase-wait-timeout.patch
 Patch127:	bz1818997-nfsserver-fix-nfsv4-only-support.patch
 Patch128:	bz1830716-NovaEvacuate-suppress-expected-error.patch
@@ -216,6 +221,14 @@ Patch129:	bz1836945-db2-hadr-promote-standby-node.patch
 Patch130:	bz1633251-gcp-pd-move-4-fixes-and-improvements.patch
 Patch131:	bz1633251-gcp-pd-move-5-bundle.patch
 Patch132:	bz1839721-podman-force-rm-container-if-rm-fails.patch
+Patch133:	bz1820523-exportfs-2-fix-monitor-action.patch
+Patch134:	bz1843999-aliyun-vpc-move-ip-log-output-when-failing.patch
+Patch135:	bz1845574-azure-events-handle-exceptions-in-urlopen.patch
+Patch136:	bz1845581-nfsserver-dont-log-error-message-file-doesnt-exist.patch
+Patch137:	bz1845583-exportfs-1-describe-clientspec-format-in-metadata.patch
+Patch138:	bz1845583-exportfs-2-fix-typo.patch
+Patch139:	bz1814896-Filesystem-fast_stop-default-to-no-for-GFS2.patch
+Patch140:	bz1836186-pgsql-support-Pacemaker-v2.03-output.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -497,6 +510,14 @@ exit 1
 %patch130 -p1
 %patch131 -p1
 %patch132 -p1
+%patch133 -p1
+%patch134 -p1
+%patch135 -p1
+%patch136 -p1
+%patch137 -p1
+%patch138 -p1
+%patch139 -p1
+%patch140 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -508,6 +529,15 @@ mkdir -p %{bundled_lib_dir}/aliyun
 # google-cloud-sdk bundle
 %ifarch x86_64
 tar -xzf %SOURCE1 -C %{bundled_lib_dir}/gcp
+## upgrade httplib2 to fix CVE-2020-11078
+pushd %{googlecloudsdk_dir}
+rm -rf lib/third_party/httplib2
+popd
+
+# python-httplib2 bundle
+tar -xzf %SOURCE2 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{httplib2}-%{httplib2_version} %{httplib2_dir}
+
 # gcp*: append bundled-directory to search path, gcloud-ra
 %patch1000 -p1
 # google-cloud-sdk fixes
@@ -536,7 +566,7 @@ rm -rf %{googlecloudsdk_dir}/lib/third_party/dateutil
 cp %{googlecloudsdk_dir}/README %{googlecloudsdk}_README
 cp %{googlecloudsdk_dir}/lib/third_party/argparse/README.txt %{googlecloudsdk}_argparse_README.txt
 cp %{googlecloudsdk_dir}/LICENSE %{googlecloudsdk}_LICENSE
-cp %{googlecloudsdk_dir}/lib/third_party/httplib2/LICENSE %{googlecloudsdk}_httplib2_LICENSE
+cp %{httplib2_dir}/LICENSE %{googlecloudsdk}_httplib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/contextlib2/LICENSE %{googlecloudsdk}_contextlib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/concurrent/LICENSE %{googlecloudsdk}_concurrent_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/yaml/LICENSE %{googlecloudsdk}_yaml_LICENSE
@@ -579,7 +609,7 @@ cp %{googlecloudsdk_dir}/lib/third_party/apitools/LICENSE %{googlecloudsdk}_apit
 cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloudsdk}_containerregistry_LICENSE
 
 # python-pyroute2 bundle
-tar -xzf %SOURCE2 -C %{bundled_lib_dir}/gcp
+tar -xzf %SOURCE3 -C %{bundled_lib_dir}/gcp
 mv %{bundled_lib_dir}/gcp/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
 cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
 cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
@@ -587,7 +617,7 @@ cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
 cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
 
 # python-colorama bundle
-tar -xzf %SOURCE3 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE4 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{colorama}-%{colorama_version} %{colorama_dir}
 cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
 cp %{colorama_dir}/README.rst %{colorama}_README.rst
@@ -598,28 +628,28 @@ rm -rf *.egg-info
 popd
 
 # python-pycryptodome bundle
-tar -xzf %SOURCE4 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE9 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
@@ -677,8 +707,13 @@ JFLAGS="$(echo '%{_smp_mflags}')"
 
 make $JFLAGS
 
-# python-pyroute2 bundle
+# python-httplib2 bundle
 %ifarch x86_64
+pushd %{httplib2_dir}
+%{__python3} setup.py build
+popd
+
+# python-pyroute2 bundle
 pushd %{pyroute2_dir}
 %{__python3} setup.py build
 popd
@@ -728,6 +763,11 @@ mkdir -p %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 cp -a bin data lib %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 mkdir %{buildroot}/%{_bindir}
 ln -s /usr/lib/%{name}/%{googlecloudsdk_dir}/bin/gcloud-ra %{buildroot}/%{_bindir}
+popd
+
+# python-httplib2 bundle
+pushd %{httplib2_dir}
+%{__python3} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{googlecloudsdk_dir}/lib/third_party
 popd
 
 # python-pyroute2 bundle
@@ -1041,6 +1081,37 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Jun 25 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-60
+- Upgrade bundled python-httplib2 to fix CVE-2020-11078
+
+  Resolves: rhbz#1850990
+
+* Wed Jun 17 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-59
+- pgsql: support Pacemaker v2.03+ output
+
+  Resolves: rhbz#1836186
+
+* Thu Jun 11 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-56
+- Filesystem: set "fast_stop" default to "no" for GFS2 filesystems
+
+  Resolves: rhbz#1814896
+
+* Wed Jun 10 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-55
+- azure-events: handle exceptions in urlopen
+- nfsserver: dont log error message when /etc/sysconfig/nfs does not exist
+- exportfs: describe clientspec format in metadata
+
+  Resolves: rhbz#1845574
+  Resolves: rhbz#1845581
+  Resolves: rhbz#1845583
+
+* Tue Jun  9 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-54
+- exportfs: add symlink support
+- aliyun-vpc-move-ip: log output when failing
+
+  Resolves: rhbz#1820523
+  Resolves: rhbz#1843999
+
 * Tue Jun  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-53
 - podman: force remove container if remove fails
 
@@ -1061,10 +1132,8 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1836945
 
 * Thu May  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-50
-- exportfs: add symlink support
 - rabbitmq-cluster: increase rabbitmqctl wait timeout during start
 
-  Resolves: rhbz#1820523
   Resolves: rhbz#1832321
 
 * Tue Apr 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-49
