@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	60%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	64%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -215,7 +215,7 @@ Patch123:	bz1744190-pgsql-1-set-primary-standby-initial-score.patch
 Patch124:	bz1744190-pgsql-2-improve-start-checks.patch
 Patch125:	bz1820523-exportfs-1-add-symlink-support.patch
 Patch126:	bz1832321-rabbitmq-cluster-increase-wait-timeout.patch
-Patch127:	bz1818997-nfsserver-fix-nfsv4-only-support.patch
+Patch127:	bz1818997-nfsserver-1-fix-nfsv4-only-support.patch
 Patch128:	bz1830716-NovaEvacuate-suppress-expected-error.patch
 Patch129:	bz1836945-db2-hadr-promote-standby-node.patch
 Patch130:	bz1633251-gcp-pd-move-4-fixes-and-improvements.patch
@@ -229,6 +229,10 @@ Patch137:	bz1845583-exportfs-1-describe-clientspec-format-in-metadata.patch
 Patch138:	bz1845583-exportfs-2-fix-typo.patch
 Patch139:	bz1814896-Filesystem-fast_stop-default-to-no-for-GFS2.patch
 Patch140:	bz1836186-pgsql-support-Pacemaker-v2.03-output.patch
+Patch141:	bz1819965-3-azure-events-decode-when-type-not-str.patch
+Patch142:	bz1818997-nfsserver-2-stop-nfsdcld-if-present.patch
+Patch143:	bz1818997-3-nfsserver-nfsnotify-fix-selinux-label-issue.patch
+Patch144:	bz1819965-4-azure-events-import-urlerror-encode-postdata.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -518,6 +522,10 @@ exit 1
 %patch138 -p1
 %patch139 -p1
 %patch140 -p1
+%patch141 -p1
+%patch142 -p1
+%patch143 -p1
+%patch144 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1081,6 +1089,13 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Jul 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-64
+- nfsserver: fix NFSv4-only support
+- azure-events: new resource agent for Azure
+
+  Resolves: rhbz#1818997
+  Resolves: rhbz#1819965
+
 * Thu Jun 25 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-60
 - Upgrade bundled python-httplib2 to fix CVE-2020-11078
 
@@ -1123,11 +1138,9 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1633251
 
 * Wed May 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-51
-- nfsserver: fix NFSv4-only support
 - NovaEvacuate: suppress expected initial error message
 - db2 (HADR): promote standby node when master node disappears
 
-  Resolves: rhbz#1818997
   Resolves: rhbz#1830716
   Resolves: rhbz#1836945
 
@@ -1143,12 +1156,6 @@ ccs_update_schema > /dev/null 2>&1 ||:
 
   Resolves: rhbz#1759115
   Resolves: rhbz#1744190
-
-* Thu Apr 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-48
-- azure-events: new resource agent for Azure
-
-  Resolves: rhbz#1633251
-  Resolves: rhbz#1819965
 
 * Mon Apr  6 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-47
 - aws-vpc-move-ip: delete remaining route entries
