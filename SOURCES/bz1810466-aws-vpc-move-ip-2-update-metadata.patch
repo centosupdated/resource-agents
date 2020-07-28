@@ -1,0 +1,30 @@
+--- ClusterLabs-resource-agents-e711383f/heartbeat/aws-vpc-move-ip	2020-03-18 14:03:22.060153078 +0100
++++ aws-vpc-move-ip	2020-03-18 14:03:14.770281256 +0100
+@@ -37,10 +37,12 @@
+ # Defaults
+ OCF_RESKEY_awscli_default="/usr/bin/aws"
+ OCF_RESKEY_profile_default="default"
++OCF_RESKEY_routing_table_role_default=""
+ OCF_RESKEY_monapi_default="false"
+ 
+ : ${OCF_RESKEY_awscli=${OCF_RESKEY_awscli_default}}
+ : ${OCF_RESKEY_profile=${OCF_RESKEY_profile_default}}
++: ${OCF_RESKEY_routing_table_role=${OCF_RESKEY_routing_table_role_default}}
+ : ${OCF_RESKEY_monapi=${OCF_RESKEY_monapi_default}}
+ #######################################################################
+ 
+@@ -109,6 +111,14 @@
+ <content type="string" default="" />
+ </parameter>
+ 
++<parameter name="routing_table_role" required="0">
++<longdesc lang="en">
++Role to use to query/update the route table
++</longdesc>
++<shortdesc lang="en">route table query/update role</shortdesc>
++<content type="string" default="${OCF_RESKEY_routing_table_role_default}" />
++</parameter>
++
+ <parameter name="interface" required="1">
+ <longdesc lang="en">
+ Name of the network interface, i.e. eth0
