@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	64%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	65%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -223,7 +223,7 @@ Patch131:	bz1633251-gcp-pd-move-5-bundle.patch
 Patch132:	bz1839721-podman-force-rm-container-if-rm-fails.patch
 Patch133:	bz1820523-exportfs-2-fix-monitor-action.patch
 Patch134:	bz1843999-aliyun-vpc-move-ip-log-output-when-failing.patch
-Patch135:	bz1845574-azure-events-handle-exceptions-in-urlopen.patch
+Patch135:	bz1845574-azure-events-1-handle-exceptions-in-urlopen.patch
 Patch136:	bz1845581-nfsserver-dont-log-error-message-file-doesnt-exist.patch
 Patch137:	bz1845583-exportfs-1-describe-clientspec-format-in-metadata.patch
 Patch138:	bz1845583-exportfs-2-fix-typo.patch
@@ -232,7 +232,7 @@ Patch140:	bz1836186-pgsql-support-Pacemaker-v2.03-output.patch
 Patch141:	bz1819965-3-azure-events-decode-when-type-not-str.patch
 Patch142:	bz1818997-nfsserver-2-stop-nfsdcld-if-present.patch
 Patch143:	bz1818997-3-nfsserver-nfsnotify-fix-selinux-label-issue.patch
-Patch144:	bz1819965-4-azure-events-import-urlerror-encode-postdata.patch
+Patch144:	bz1845574-azure-events-2-import-urlerror-encode-postdata.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -1089,6 +1089,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Jul 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-65
+- azure-events: handle exceptions in urlopen
+
+  Resolves: rhbz#1845574
+
 * Mon Jul 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-64
 - nfsserver: fix NFSv4-only support
 - azure-events: new resource agent for Azure
@@ -1112,11 +1117,9 @@ ccs_update_schema > /dev/null 2>&1 ||:
   Resolves: rhbz#1814896
 
 * Wed Jun 10 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-55
-- azure-events: handle exceptions in urlopen
 - nfsserver: dont log error message when /etc/sysconfig/nfs does not exist
 - exportfs: describe clientspec format in metadata
 
-  Resolves: rhbz#1845574
   Resolves: rhbz#1845581
   Resolves: rhbz#1845583
 
