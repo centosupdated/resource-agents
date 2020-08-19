@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	65%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	66%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -233,6 +233,7 @@ Patch141:	bz1819965-3-azure-events-decode-when-type-not-str.patch
 Patch142:	bz1818997-nfsserver-2-stop-nfsdcld-if-present.patch
 Patch143:	bz1818997-3-nfsserver-nfsnotify-fix-selinux-label-issue.patch
 Patch144:	bz1845574-azure-events-2-import-urlerror-encode-postdata.patch
+Patch145:	bz1846733-gcp-vpc-move-vip-support-multiple-alias-ips.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -526,6 +527,7 @@ exit 1
 %patch142 -p1
 %patch143 -p1
 %patch144 -p1
+%patch145 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1089,6 +1091,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Aug 17 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-66
+- gcp-vpc-move-vip: add support for multiple alias IPs
+
+  Resolves: rhbz#1846733
+
 * Thu Jul 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-65
 - azure-events: handle exceptions in urlopen
 
