@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
+Release:	44%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -190,6 +190,9 @@ Patch103:	bz1808468-1-lvmlockd-fix-conditionals.patch
 Patch104:	bz1808468-2-remove-locking_type.patch
 Patch105:	bz1822250-aws-vpc-move-ip-delete-remaining-route-entries.patch
 Patch106:	bz1832859-rabbitmq-cluster-increase-wait-timeout.patch
+Patch107:	bz1841831-podman-force-rm-container-if-rm-fails.patch
+Patch108:	bz1868391-gcp-vpc-move-vip-1-support-multiple-alias-ips.patch
+Patch109:	bz1868391-gcp-vpc-move-vip-2-fix-list-sort.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -445,6 +448,9 @@ exit 1
 %patch104 -p1
 %patch105 -p1
 %patch106 -p1
+%patch107 -p1
+%patch108 -p1
+%patch109 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -989,6 +995,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Aug 19 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44.5
+- gcp-vpc-move-vip: add support for multiple alias IPs
+
+  Resolves: rhbz#1868391
+
+* Tue Jun  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44.3
+- podman: force remove container if remove fails
+
+  Resolves: rhbz#1841831
+
 * Thu May  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-44.2
 - rabbitmq-cluster: increase rabbitmqctl wait timeout during start
 
