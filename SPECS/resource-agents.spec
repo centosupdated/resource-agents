@@ -95,7 +95,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	46%{?dist}.2
+Release:	61%{?dist}
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -194,14 +194,47 @@ Patch73:	bz1726736-Route-2-validate-start-validate-all.patch
 Patch74:	bz1582685-IPsrcaddr-2-local-rule-destination-fixes.patch
 Patch75:	bz1582685-IPsrcaddr-3-fix-probe-issues.patch
 Patch76:	bz1582685-IPsrcaddr-4-fix-hardcoded-device.patch
-Patch77:	bz1803801-exportfs-allow-same-fsid.patch
-Patch78:	bz1803799-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
-Patch79:	bz1803025-oralsnr-allow-using-same-tns_admin.patch
-Patch80:	bz1834800-sap-cluster-connector-allow-dashes-underscores-in-nodenames.patch
-Patch81:	bz1834796-sap-hana-scaleout-1-timeouts-recommendations.patch
-Patch82:	bz1834796-sap-hana-scaleout-2-timeouts-recommendations.patch
-Patch83:	bz1834796-sap-hana-scaleout-3-fixes.patch
-Patch84:	bz1834796-sap-hana-scaleout-4-sapstartsrv-fix.patch
+Patch77:	bz1759067-LVM-activate-detect-volume-without-reboot.patch
+Patch78:	bz1744145-Filesystem-1-avoid-corrupt-mount-list.patch
+Patch79:	bz1744145-Filesystem-2-prevent-killing-bind-mount.patch
+Patch80:	bz1744145-Filesystem-3-improved-bind-mount-check.patch
+Patch81:	bz1759068-LVM-activate-partial-activation.patch
+Patch82:	bz1764886-exportfs-allow-same-fsid.patch
+Patch83:	bz1772337-IPaddr2-add-noprefixroute-parameter.patch
+Patch84:	bz1781427-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
+Patch85:	bz1793431-oralsnr-allow-using-same-tns_admin.patch
+Patch86:	bz1759113-aws-vpc-route53-1-update.patch
+Patch87:	bz1759113-aws-vpc-route53-2-add-public-and-secondary-ip-support.patch
+Patch88:	bz1792241-redis-1-fix-validate-all.patch
+Patch89:	bz1792241-redis-2-run-validate-during-start.patch
+Patch90:	bz1818035-ocf_is_clone-1-fix-clone-max-can-be-0.patch
+Patch91:	bz1818035-ocf_is_clone-2-update-comment.patch
+Patch92:	bz1624203-Filesystem-1-monitor-symlink-support.patch
+Patch93:	bz1624203-Filesystem-2-add-symlink-support.patch
+Patch94:	bz1624203-Filesystem-3-fix-umount-disk-failure.patch
+Patch95:	bz1624203-Filesystem-4-fix-readlink-issue.patch
+Patch96:	bz1633249-gcp-pd-move-1.patch
+Patch97:	bz1633249-gcp-pd-move-2-use-OCF_FUNCTIONS_DIR.patch
+Patch98:	bz1633249-gcp-pd-move-3-add-stackdriver_logging-to-metadata.patch
+Patch99:	bz1640575-1-ocf.py-update.patch
+Patch100:	bz1640575-2-azure-events.patch
+Patch101:	bz1744431-pgsql-1-set-initial-score.patch
+Patch102:	bz1744431-pgsql-2-prevent-incorrect-status-start.patch
+Patch103:	bz1828882-aws-vpc-move-ip-1-add-routing_table_role.patch
+Patch104:	bz1828882-aws-vpc-move-ip-2-update-metadata.patch
+Patch105:	bz1759113-aws-vpc-route53-3-awscli-property.patch
+Patch106:	bz1828895-aws-vpc-move-ip-delete-remaining-route-entries.patch
+Patch107:	bz1829085-sap-cluster-connector-allow-dashes-underscores-in-nodenames.patch
+Patch108:	bz1829081-sap-hana-scaleout-1-timeouts-recommendations.patch
+Patch109:	bz1829081-sap-hana-scaleout-2-timeouts-recommendations.patch
+Patch110:	bz1829081-sap-hana-scaleout-3-fixes.patch
+Patch111:	bz1829081-sap-hana-scaleout-4-sapstartsrv-fix.patch
+Patch112:	bz1601950-exportfs-1-add-symlink-support.patch
+Patch113:	bz1720283-db2-hadr-promote-standby-node.patch
+Patch114:	bz1633249-gcp-pd-move-4-fixes-and-improvements.patch
+Patch115:	bz1633249-gcp-pd-move-5-bundle.patch
+Patch116:	bz1840750-nfsserver-fix-nfsv4-only-support.patch
+Patch117:	bz1601950-exportfs-2-fix-monitor-action.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -396,7 +429,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	1%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -416,7 +449,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	22%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -519,12 +552,45 @@ exit 1
 %patch76 -p1
 %patch77 -p1
 %patch78 -p1
-%patch79 -p1 -F1
+%patch79 -p1
 %patch80 -p1
 %patch81 -p1
 %patch82 -p1
-%patch83 -p1
+%patch83 -p1 -F2
 %patch84 -p1
+%patch85 -p1 -F1
+%patch86 -p1
+%patch87 -p1
+%patch88 -p1
+%patch89 -p1
+%patch90 -p1
+%patch91 -p1
+%patch92 -p1
+%patch93 -p1
+%patch94 -p1
+%patch95 -p1
+%patch96 -p1
+%patch97 -p1
+%patch98 -p1
+%patch99 -p1
+%patch100 -p1
+%patch101 -p1
+%patch102 -p1
+%patch103 -p1
+%patch104 -p1
+%patch105 -p1
+%patch106 -p1
+%patch107 -p1
+%patch108 -p1
+%patch109 -p1
+%patch110 -p1
+%patch111 -p1
+%patch112 -p1
+%patch113 -p1
+%patch114 -p1
+%patch115 -p1
+%patch116 -p1
+%patch117 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -954,7 +1020,6 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/Xen
 %exclude /usr/lib/ocf/resource.d/heartbeat/anything
 %exclude /usr/lib/ocf/resource.d/heartbeat/asterisk
-%exclude /usr/lib/ocf/resource.d/heartbeat/aws-vpc-route53
 %exclude /usr/lib/ocf/resource.d/heartbeat/dnsupdate
 %exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
 %exclude /usr/lib/ocf/resource.d/heartbeat/fio
@@ -1015,7 +1080,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_Xen.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_anything.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_asterisk.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_aws-vpc-route53.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_dnsupdate.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
@@ -1107,6 +1171,8 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_mandir}/man7/*gcp-vpc-move-vip*
 /usr/lib/ocf/resource.d/heartbeat/gcp-vpc-move-route*
 %{_mandir}/man7/*gcp-vpc-move-route*
+/usr/lib/ocf/resource.d/heartbeat/gcp-pd-move*
+%{_mandir}/man7/*gcp-pd-move*
 # bundle
 %{_bindir}/gcloud-ra
 %dir /usr/lib/%{name}
@@ -1165,24 +1231,89 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
-* Tue May 12 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46.2
-- sap-cluster-connector: allow dashes/underscores in nodenames
+* Tue Jun  9 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61
+- exportfs: add symlink support
+
+  Resolves: rhbz#1601950
+
+
+* Fri May 29 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-60
+- nfsserver: fix NFSv4-only support
+
+  Resolves: rhbz#1840750
+
+* Thu May 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-59
+- gcp-pd-move: new resource agent for Google Cloud
+
+  Resolves: rhbz#1633249
+
+* Tue May 19 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-58
+- db2 (HADR): promote standby node when master node disappears
+
+  Resolves: rhbz#1720283
+
+* Thu Apr 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-56
 - sap-hana-scaleout: set default timeouts based on recommendations
   and a couple of bugfixes
 
-  Resolves: rhbz#1834800
-  Resolves: rhbz#1834796
+  Resolves: rhbz#1829081
 
-* Tue Feb 18 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46.1
-- exportfs: allow multiple exports with same fsid
-- rabbitmq-cluster: delete nodename when stop fails
-- oralsnr: allow using same tns_admin directory for listeners
+* Thu Apr 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-55
+- sap-cluster-connector: allow dashes/underscores in nodenames
+
+  Resolves: rhbz#1829085
+
+* Tue Apr 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-54
+- aws-vpc-route53: new resource agent for AWS
+- aws-vpc-move-ip: add "routing_table_role" parameter
+- aws-vpc-move-ip: delete remaining route entries
+
+  Resolves: rhbz#1759113
+  Resolves: rhbz#1810466
+  Resolves: rhbz#1828895
+
+* Tue Apr 14 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-53
+- redis: fix validate-all action and run it during start-action
+- ocf-shellfuncs: ocf_is_clone(): fix to return true when clone-max
+  is set to 0
+- Filesystem: add symlink support
+- azure-events: new resource agent for Azure
+- pgsql: get correct status during start-action, and set initial
+  score for primary and hot standby
+
+  Resolves: rhbz#1792241
+  Resolves: rhbz#1818035
+  Resolves: rhbz#1624203
+  Resolves: rhbz#1640575
+  Resolves: rhbz#1744431
+
+* Tue Feb 18 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-50
 - Rebase resource-agents-sap-hana to SAPHanaSR 0.154.0 upstream release.
 
-  Resolves: rhbz#1803801
-  Resolves: rhbz#1803799
-  Resolves: rhbz#1803025
-  Resolves: rhbz#1803916
+  Resolves: rhbz#1794879
+
+* Wed Feb 12 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-49
+- oralsnr: allow using same tns_admin directory for listeners
+
+  Resolves: rhbz#1793431
+
+* Thu Jan 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-48
+- rabbitmq-cluster: delete nodename when stop fails
+
+  Resolves: rhbz#1781427
+
+* Tue Jan 21 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-47
+- LVM-activate: detect systemid volume without reboot
+- Filesystem: avoid corrupt mount-list and dont kill incorrect processes
+- LVM-activate: add partial-activation support
+- exportfs: allow multiple exports with same fsid
+- IPaddr2: add noprefixroute parameter
+
+  Resolves: rhbz#1759067
+  Resolves: rhbz#1744145
+  Resolves: rhbz#1759068
+  Resolves: rhbz#1764886
+  Resolves: rhbz#1772337
 
 * Thu Jan 16 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-46
 - IPsrcaddr: add destination and table parameters
