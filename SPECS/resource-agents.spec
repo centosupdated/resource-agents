@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	69%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	70%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -241,6 +241,7 @@ Patch149:	bz1795535-pgsql-1-add-postgresql-12-support.patch
 Patch150:	bz1795535-pgsql-2-fix-uppercase-hostname-support.patch
 Patch151:	bz1858752-Filesystem-support-whitespace-device-dir.patch
 Patch152:	bz1872999-aws-vpc-move-ip-add-region-parameter.patch
+Patch153:	bz1881114-galera-recover-joining-non-existing-cluster.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -549,6 +550,7 @@ exit 1
 %patch150 -p1
 %patch151 -p1 -F1
 %patch152 -p1
+%patch153 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1112,13 +1114,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Oct  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-70
+- galera: recover from joining a non existing cluster
+
+  Resolves: rhbz#1881114
+
 * Wed Sep 23 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-69
 - pgsql: ignore masters re-promote
 - pgsql: add PostgreSQL 12 support
 - Make Samba/CIFS dependency weak
 - Filesystem: Support whitespace in device or directory name
 - aws-vpc-move-ip: add region parameter
-
 
   Resolves: rhbz#1640587
   Resolves: rhbz#1795535
