@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	70%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	71%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -242,6 +242,9 @@ Patch150:	bz1795535-pgsql-2-fix-uppercase-hostname-support.patch
 Patch151:	bz1858752-Filesystem-support-whitespace-device-dir.patch
 Patch152:	bz1872999-aws-vpc-move-ip-add-region-parameter.patch
 Patch153:	bz1881114-galera-recover-joining-non-existing-cluster.patch
+Patch154:	bz1815013-redis-parse-password-correctly-based-on-version.patch
+Patch155:	bz1763249-manpages-fix-pcs-syntax.patch
+Patch156:	bz1890068-gcp-pd-move-fix-partially-matched-disk_name.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -551,6 +554,9 @@ exit 1
 %patch151 -p1 -F1
 %patch152 -p1
 %patch153 -p1
+%patch154 -p1 -F1
+%patch155 -p1
+%patch156 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1114,6 +1120,15 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Oct 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-71
+- redis: parse password correctly based on version
+- all agents: fix pcs syntax in manpage for pcs 0.10+
+- gcp-pd-move: dont stop partially matched "disk_name"
+
+  Resolves: rhbz#1815013
+  Resolves: rhbz#1763249
+  Resolves: rhbz#1890068
+
 * Wed Oct  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-70
 - galera: recover from joining a non existing cluster
 
