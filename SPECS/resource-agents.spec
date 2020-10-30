@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	71%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	72%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -245,6 +245,11 @@ Patch153:	bz1881114-galera-recover-joining-non-existing-cluster.patch
 Patch154:	bz1815013-redis-parse-password-correctly-based-on-version.patch
 Patch155:	bz1763249-manpages-fix-pcs-syntax.patch
 Patch156:	bz1890068-gcp-pd-move-fix-partially-matched-disk_name.patch
+Patch157:	bz1848025-sybaseASE-run-verify-for-start-action-only.patch
+Patch158:	bz1861001-sybaseASE-add-logfile-parameter.patch
+Patch159:	bz1891835-galera-set-bootstrap-attribute-before-promote.patch
+Patch160:	bz1891855-galera-recover-2-node-cluster.patch
+
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -557,6 +562,10 @@ exit 1
 %patch154 -p1 -F1
 %patch155 -p1
 %patch156 -p1
+%patch157 -p1
+%patch158 -p1
+%patch159 -p1
+%patch160 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1120,6 +1129,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Oct 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-72
+- sybaseASE: Run verify_all() for start operation only
+- sybaseASE: add logfile parameter
+- galera: set bootstrap attribute before promote
+- galera: recover after network split in a 2-node cluster
+
+  Resolves: rhbz#1848025
+  Resolves: rhbz#1861001
+  Resolves: rhbz#1891835
+  Resolves: rhbz#1891855
+
 * Tue Oct 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-71
 - redis: parse password correctly based on version
 - all agents: fix pcs syntax in manpage for pcs 0.10+
