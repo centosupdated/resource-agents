@@ -55,6 +55,10 @@
 %global googlecloudsdk		google-cloud-sdk
 %global googlecloudsdk_version	206.0.0
 %global googlecloudsdk_dir	%{bundled_lib_dir}/%{googlecloudsdk}
+# python-httplib2 bundle
+%global httplib2		httplib2
+%global httplib2_version	0.18.1
+%global httplib2_dir		%{bundled_lib_dir}/%{httplib2}
 # python-pyroute2 bundle
 %global pyroute2		pyroute2
 %global pyroute2_version	0.4.13
@@ -95,7 +99,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	61%{?dist}
+Release:	61%{?dist}.4
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -109,14 +113,15 @@ Source2:	%{sap_script_package_prefix}-%{sap_script_package_hash}.tar.gz
 Source3:	%{saphana_prefix}-%{saphana_version}.tar.gz
 Source4:	%{saphana_scaleout_prefix}-%{saphana_scaleout_hash}.tar.gz
 Source5:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
-Source6:	%{pyroute2}-%{pyroute2_version}.tar.gz
-Source7:	%{colorama}-%{colorama_version}.tar.gz
-Source8:	%{jmespath}-%{jmespath_version}.tar.gz
-Source9:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source10:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source11:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source12:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source13:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source6:	%{httplib2}-%{httplib2_version}.tar.gz
+Source7:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source8:	%{colorama}-%{colorama_version}.tar.gz
+Source9:	%{jmespath}-%{jmespath_version}.tar.gz
+Source10:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source11:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source12:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source13:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source14:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		bz1596139-1-nova-compute-wait-NovaEvacuate.patch
 Patch1:		bz1470840-LVM-volume_group_check_only.patch
 Patch2:		bz1538689-vdo-vol.patch
@@ -235,6 +240,12 @@ Patch114:	bz1633249-gcp-pd-move-4-fixes-and-improvements.patch
 Patch115:	bz1633249-gcp-pd-move-5-bundle.patch
 Patch116:	bz1840750-nfsserver-fix-nfsv4-only-support.patch
 Patch117:	bz1601950-exportfs-2-fix-monitor-action.patch
+Patch118:	bz1846732-gcp-vpc-move-vip-support-multiple-alias-ips.patch
+Patch119:	bz1848673-sybaseASE-verify-start-action-only.patch
+Patch120:	bz1862121-azure-events-1-handle-exceptions-in-urlopen.patch
+Patch121:	bz1862121-azure-events-2-import-urlerror-encode-postdata.patch
+Patch122:	bz1862121-azure-events-3-decode-improvement.patch
+Patch123:	bz1850779-azure-lb-fix-redirect-issue.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -429,7 +440,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.4
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -449,7 +460,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.4
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -591,6 +602,12 @@ exit 1
 %patch115 -p1
 %patch116 -p1
 %patch117 -p1
+%patch118 -p1
+%patch119 -p1
+%patch120 -p1
+%patch121 -p1
+%patch122 -p1
+%patch123 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -609,6 +626,16 @@ mkdir -p %{bundled_lib_dir}
 # google-cloud-sdk bundle
 %ifarch x86_64
 tar -xzf %SOURCE5 -C %{bundled_lib_dir}
+
+## upgrade httplib2 to fix CVE-2020-11078
+pushd %{googlecloudsdk_dir}
+rm -rf lib/third_party/httplib2
+popd
+
+# python-httplib2 bundle
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/%{httplib2}-%{httplib2_version} %{httplib2_dir}
+
 # gcp*: append bundled-directory to search path, gcloud-ra
 %patch1000 -p1
 # google-cloud-sdk fixes
@@ -633,7 +660,7 @@ rm -rf %{googlecloudsdk_dir}/lib/third_party/grpc
 cp %{googlecloudsdk_dir}/README %{googlecloudsdk}_README
 cp %{googlecloudsdk_dir}/lib/third_party/argparse/README.txt %{googlecloudsdk}_argparse_README.txt
 cp %{googlecloudsdk_dir}/LICENSE %{googlecloudsdk}_LICENSE
-cp %{googlecloudsdk_dir}/lib/third_party/httplib2/LICENSE %{googlecloudsdk}_httplib2_LICENSE
+cp %{httplib2_dir}/LICENSE %{googlecloudsdk}_httplib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/contextlib2/LICENSE %{googlecloudsdk}_contextlib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/concurrent/LICENSE %{googlecloudsdk}_concurrent_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/yaml/LICENSE %{googlecloudsdk}_yaml_LICENSE
@@ -679,7 +706,7 @@ cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloud
 cp %{googlecloudsdk_dir}/lib/third_party/prompt_toolkit/LICENSE %{googlecloudsdk}_prompt_toolkit_LICENSE
 
 # python-pyroute2 bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
 cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
 cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
@@ -687,7 +714,7 @@ cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
 cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
 
 # python-colorama bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{colorama}-%{colorama_version} %{colorama_dir}
 cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
 cp %{colorama_dir}/README.rst %{colorama}_README.rst
@@ -698,7 +725,7 @@ rm -rf *.egg-info
 popd
 
 # python-jmespath bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}
+tar -xzf %SOURCE9 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/jmespath.py-%{jmespath_version} %{jmespath_dir}
 cp %{jmespath_dir}/LICENSE.txt %{jmespath}_LICENSE.txt
 cp %{jmespath_dir}/README.rst %{jmespath}_README.rst
@@ -708,28 +735,28 @@ rm -rf jmespath.egg-info
 popd
 
 # python-pycryptodome bundle
-tar -xzf %SOURCE9 -C %{bundled_lib_dir}
+tar -xzf %SOURCE10 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE10 -C %{bundled_lib_dir}
+tar -xzf %SOURCE11 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE11 -C %{bundled_lib_dir}
+tar -xzf %SOURCE12 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE12 -C %{bundled_lib_dir}
+tar -xzf %SOURCE13 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE13 -C %{bundled_lib_dir}
+tar -xzf %SOURCE14 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
@@ -786,8 +813,13 @@ JFLAGS="$(echo '%{_smp_mflags}')"
 
 make $JFLAGS
 
-# python-pyroute2 bundle
 %ifarch x86_64
+# python-httplib2 bundle
+pushd %{httplib2_dir}
+%{__python2} setup.py build
+popd
+
+# python-pyroute2 bundle
 pushd %{pyroute2_dir}
 %{__python2} setup.py build
 popd
@@ -864,6 +896,11 @@ mkdir -p %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 cp -a bin data lib %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 test -d %{buildroot}/%{_bindir} || mkdir %{buildroot}/%{_bindir}
 ln -s /usr/lib/%{name}/%{googlecloudsdk_dir}/bin/gcloud-ra %{buildroot}/%{_bindir}
+popd
+
+# python-httplib2 bundle
+pushd %{httplib2_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{googlecloudsdk_dir}/lib/third_party
 popd
 
 # python-pyroute2 bundle
@@ -1231,6 +1268,25 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Fri Oct  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.4
+- Upgrade bundled python-httplib2 to fix CVE-2020-11078
+
+  Resolves: rhbz#1850992
+
+* Wed Aug 26 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.2
+- azure-lb: fix redirect issue
+
+  Resolves: rhbz#1850779
+
+* Mon Aug  3 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.1
+- gcp-vpc-move-vip: add support for multiple alias IPs
+- sybaseASE: run verify action during start action only
+- azure-events: handle exceptions in urlopen
+
+  Resolves: rhbz#1846732
+  Resolves: rhbz#1848673
+  Resolves: rhbz#1862121
+
 * Tue Jun  9 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61
 - exportfs: add symlink support
 
