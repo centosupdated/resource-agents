@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	73%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	74%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -252,6 +252,7 @@ Patch160:	bz1891855-galera-recover-2-node-cluster.patch
 Patch161:	bz1471182-crypt-1-new-ra.patch
 Patch162:	bz1471182-crypt-2-fix-bashism.patch
 Patch163:	bz1471182-crypt-3-fix-missing-and.patch
+Patch164:	bz1895811-aws-vpc-move-ip-dont-warn-for-expected-scenarios.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -571,6 +572,7 @@ exit 1
 %patch161 -p1
 %patch162 -p1
 %patch163 -p1
+%patch164 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1134,6 +1136,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Nov 11 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-74
+- aws-vpc-move-ip: don't warn for expected scenarios
+
+  Resolves: rhbz#1895811
+
 * Mon Nov  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-73
 - crypt: new resource agent
 
