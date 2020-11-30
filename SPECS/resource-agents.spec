@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	74%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	79%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -253,6 +253,13 @@ Patch161:	bz1471182-crypt-1-new-ra.patch
 Patch162:	bz1471182-crypt-2-fix-bashism.patch
 Patch163:	bz1471182-crypt-3-fix-missing-and.patch
 Patch164:	bz1895811-aws-vpc-move-ip-dont-warn-for-expected-scenarios.patch
+Patch165:	bz1897570-aws-add-imdsv2-support.patch
+Patch166:	bz1886262-podman-recover-from-killed-conmon.patch
+Patch167:	bz1900015-podman-recover-from-storage-out-of-sync.patch
+Patch168:	bz1898690-crypt-make-key_file-crypt_type_not-unique.patch
+Patch169:	bz1899551-NovaEvacuate-fix-delay_evacuate-unset.patch
+Patch170:	bz1901357-crypt-support-symlink-devices.patch
+Patch171:	bz1902208-LVM-activate-stop-before-storage-service.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -573,6 +580,13 @@ exit 1
 %patch162 -p1
 %patch163 -p1
 %patch164 -p1
+%patch165 -p1
+%patch166 -p1
+%patch167 -p1
+%patch168 -p1
+%patch169 -p1 -F2
+%patch170 -p1
+%patch171 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1136,6 +1150,36 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Nov 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-79
+- LVM-activate: add drop-in during start-action to avoid getting
+  fenced during reboot
+
+  Resolves: rhbz#1902208
+
+* Thu Nov 26 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-78
+- crypt: support symlink devices
+
+  Resolves: rhbz#1901357
+
+* Wed Nov 25 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-77
+- NovaEvacuate: set delay_evacuate to 0 when it's not set
+
+  Resolves: rhbz#1899551
+
+* Tue Nov 24 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-76
+- podman: recover from killed conmon process
+- podman: recover from podman's storage being out of sync
+- crypt: make key_file and crypt_type parameters not unique
+
+  Resolves: rhbz#1886262
+  Resolves: rhbz#1900015
+  Resolves: rhbz#1898690
+
+* Fri Nov 13 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-75
+- AWS agents: add support for IMDSv2
+
+  Resolves: rhbz#1897570
+
 * Wed Nov 11 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-74
 - aws-vpc-move-ip: don't warn for expected scenarios
 
