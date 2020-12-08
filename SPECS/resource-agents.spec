@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	80%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	81%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -261,6 +261,7 @@ Patch169:	bz1899551-NovaEvacuate-fix-delay_evacuate-unset.patch
 Patch170:	bz1901357-crypt-1-support-symlink-devices.patch
 Patch171:	bz1902208-LVM-activate-stop-before-storage-service.patch
 Patch172:	bz1901357-crypt-2-dont-sanity-check-during-probe.patch
+Patch173:	bz1903677-ocf-shellfuncs-fix-traceback-redirection-bash5.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -589,6 +590,7 @@ exit 1
 %patch170 -p1
 %patch171 -p1
 %patch172 -p1
+%patch173 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1152,6 +1154,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Dec  3 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-81
+- ocf-shellfuncs: fix traceback redirection for Bash 5+
+
+  Resolves: rhbz#1903677
+
 * Tue Dec  1 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-80
 - crypt: support symlink devices, and dont run sanity checks for probes
 
