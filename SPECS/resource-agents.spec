@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	81%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	86%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -262,6 +262,8 @@ Patch170:	bz1901357-crypt-1-support-symlink-devices.patch
 Patch171:	bz1902208-LVM-activate-stop-before-storage-service.patch
 Patch172:	bz1901357-crypt-2-dont-sanity-check-during-probe.patch
 Patch173:	bz1903677-ocf-shellfuncs-fix-traceback-redirection-bash5.patch
+Patch174:	bz1913932-1-gcp-vpc-move-add-project-parameter.patch
+Patch175:	bz1913932-2-gcp-vpc-move-route-fixes.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -591,6 +593,8 @@ exit 1
 %patch171 -p1
 %patch172 -p1
 %patch173 -p1
+%patch174 -p1
+%patch175 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1154,6 +1158,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Jan 19 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-86
+- gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter
+
+  Resolves: rhbz#1913932
+
 * Thu Dec  3 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-81
 - ocf-shellfuncs: fix traceback redirection for Bash 5+
 
