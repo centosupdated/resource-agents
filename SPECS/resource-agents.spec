@@ -99,7 +99,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	61%{?dist}.4
+Release:	61%{?dist}.5
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -246,6 +246,7 @@ Patch120:	bz1862121-azure-events-1-handle-exceptions-in-urlopen.patch
 Patch121:	bz1862121-azure-events-2-import-urlerror-encode-postdata.patch
 Patch122:	bz1862121-azure-events-3-decode-improvement.patch
 Patch123:	bz1850779-azure-lb-fix-redirect-issue.patch
+Patch124:	bz1905737-aws-add-imdsv2-support.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -440,7 +441,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.4
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -460,7 +461,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.4
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -608,6 +609,7 @@ exit 1
 %patch121 -p1
 %patch122 -p1
 %patch123 -p1
+%patch124 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -831,7 +833,7 @@ popd
 
 # python-jmespath bundle
 pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
+CFLAGS="%{optflags}" %{__python2} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
 popd
 
 # python-pycryptodome bundle
@@ -914,7 +916,7 @@ popd
 
 # python-jmespath bundle
 pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
+CFLAGS="%{optflags}" %{__python2} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{bundled_lib_dir}
 popd
 rm %{buildroot}/%{_bindir}/jp.py
 
@@ -1268,6 +1270,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Jan  4 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.5
+- AWS agents: add support for IMDSv2
+
+  Resolves: rhbz#1905737
+
 * Fri Oct  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.4
 - Upgrade bundled python-httplib2 to fix CVE-2020-11078
 
