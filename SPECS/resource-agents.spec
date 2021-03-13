@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	87%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	89%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -265,6 +265,7 @@ Patch173:	bz1903677-ocf-shellfuncs-fix-traceback-redirection-bash5.patch
 Patch174:	bz1913932-1-gcp-vpc-move-add-project-parameter.patch
 Patch175:	bz1913932-2-gcp-vpc-move-route-fixes.patch
 Patch176:	bz1913932-3-gcp-vpc-move-route-make-vpc_network-optional.patch
+Patch177:	bz1937142-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -597,6 +598,7 @@ exit 1
 %patch174 -p1
 %patch175 -p1
 %patch176 -p1
+%patch177 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1160,6 +1162,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-89
+- azure-lb: redirect to avoid nc dying with EPIPE error
+
+  Resolves: rhbz#1937142
+
 * Thu Feb 25 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-87
 - gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter and
   make vpc_network parameter optional
