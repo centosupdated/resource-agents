@@ -99,7 +99,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	61%{?dist}.5
+Release:	61%{?dist}.8
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -247,6 +247,9 @@ Patch121:	bz1862121-azure-events-2-import-urlerror-encode-postdata.patch
 Patch122:	bz1862121-azure-events-3-decode-improvement.patch
 Patch123:	bz1850779-azure-lb-fix-redirect-issue.patch
 Patch124:	bz1905737-aws-add-imdsv2-support.patch
+Patch125:	bz1913936-1-gcp-vpc-move-add-project-parameter.patch
+Patch126:	bz1913936-2-gcp-vpc-move-route-fixes.patch
+Patch127:	bz1913936-3-gcp-vpc-move-route-make-vpc_network-optional.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -441,7 +444,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.8
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -461,7 +464,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.8
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -610,6 +613,9 @@ exit 1
 %patch122 -p1
 %patch123 -p1
 %patch124 -p1
+%patch125 -p1
+%patch126 -p1
+%patch127 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -1270,6 +1276,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Mon Mar  1 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.8
+- gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter and
+  make vpc_network parameter optional
+
+  Resolves: rhbz#1913936
+
 * Mon Jan  4 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.5
 - AWS agents: add support for IMDSv2
 

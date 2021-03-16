@@ -1,0 +1,22 @@
+From 4812c67894063f8125a3915d32da168931f088c6 Mon Sep 17 00:00:00 2001
+From: Oyvind Albrigtsen <oalbrigt@redhat.com>
+Date: Thu, 25 Feb 2021 16:49:55 +0100
+Subject: [PATCH] gcp-vpc-move-route: make "vpc_network" optional
+
+---
+ heartbeat/gcp-vpc-move-route.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/heartbeat/gcp-vpc-move-route.in b/heartbeat/gcp-vpc-move-route.in
+index 9fe985832..fd2d2ec59 100644
+--- a/heartbeat/gcp-vpc-move-route.in
++++ b/heartbeat/gcp-vpc-move-route.in
+@@ -98,7 +98,7 @@ subnet ranges
+ <content type="string" />
+ </parameter>
+ 
+-<parameter name="vpc_network" required="1">
++<parameter name="vpc_network" required="0">
+ <longdesc lang="en">
+ Name of the VPC network
+ </longdesc>
