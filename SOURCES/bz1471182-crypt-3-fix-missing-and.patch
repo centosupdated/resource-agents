@@ -1,0 +1,22 @@
+From 635c344fb85ef225b8a0c094687d2838b0b0cd2c Mon Sep 17 00:00:00 2001
+From: Oyvind Albrigtsen <oalbrigt@redhat.com>
+Date: Mon, 26 Oct 2020 16:36:06 +0100
+Subject: [PATCH] crypt: fix missing && to set exit_reason
+
+---
+ heartbeat/crypt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/heartbeat/crypt b/heartbeat/crypt
+index 2727b5b23..0e49b6c2d 100755
+--- a/heartbeat/crypt
++++ b/heartbeat/crypt
+@@ -251,7 +251,7 @@ crypt_start() {
+ 	else
+ 		rc=$OCF_ERR_GERNERIC
+ 	fi
+-	[ $rc -ne $OCF_SUCCESS ] ocf_exit_reason "Failed to start encrypted device \"$crypt_dev\""
++	[ $rc -ne $OCF_SUCCESS ] && ocf_exit_reason "Failed to start encrypted device \"$crypt_dev\""
+ 
+ 	return $rc
+ }
