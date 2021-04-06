@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	68%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	68%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -237,6 +237,7 @@ Patch145:	bz1846733-gcp-vpc-move-vip-1-support-multiple-alias-ips.patch
 Patch146:	bz1846733-gcp-vpc-move-vip-2-fix-list-sort.patch
 Patch147:	bz1850778-azure-lb-fix-redirect-issue.patch
 Patch148:	bz1905587-aws-add-imdsv2-support.patch
+Patch149:	bz1937429-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -534,6 +535,7 @@ exit 1
 %patch146 -p1
 %patch147 -p1
 %patch148 -p1
+%patch149 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1097,6 +1099,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-68.2
+- azure-lb: redirect to avoid nc dying with EPIPE error
+
+  Resolves: rhbz#1937429
+
 * Wed Dec  9 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-68.1
 - AWS agents: add support for IMDSv2
 
