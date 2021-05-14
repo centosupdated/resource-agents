@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	93%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	94%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -278,6 +278,7 @@ Patch186:	bz1940094-aws-agents-dont-spam-logs.patch
 Patch187:	bz1939281-aws-vpc-move-ip-add-ENI-lookup.patch
 Patch188:	bz1934651-db2-add-PRIMARY-REMOTE_CATCHUP_PENDING-CONNECTED.patch
 Patch189:	bz1872754-pgsqlms-new-ra.patch
+Patch190:	bz1957765-gcp-vpc-move-vip-retry.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -640,6 +641,7 @@ exit 1
 %patch187 -p1 -F2
 %patch188 -p1
 %patch189 -p1
+%patch190 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1221,6 +1223,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Wed May 12 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-94
+- gcp-vpc-move-vip: add retry logic
+
+  Resolves: rhbz#1957765
+
 * Wed Apr 28 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-93
 - db2: add PRIMARY/REMOTE_CATCHUP_PENDING/CONNECTED status to promote-check
 - pgsqlms: new resource agent
