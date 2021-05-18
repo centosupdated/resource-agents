@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	68%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
+Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -236,8 +236,38 @@ Patch144:	bz1845574-azure-events-2-import-urlerror-encode-postdata.patch
 Patch145:	bz1846733-gcp-vpc-move-vip-1-support-multiple-alias-ips.patch
 Patch146:	bz1846733-gcp-vpc-move-vip-2-fix-list-sort.patch
 Patch147:	bz1850778-azure-lb-fix-redirect-issue.patch
-Patch148:	bz1905587-aws-add-imdsv2-support.patch
-Patch149:	bz1937429-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
+Patch148:	bz1640587-pgsql-ignore-masters-re-promote.patch
+Patch149:	bz1795535-pgsql-1-add-postgresql-12-support.patch
+Patch150:	bz1795535-pgsql-2-fix-uppercase-hostname-support.patch
+Patch151:	bz1858752-Filesystem-support-whitespace-device-dir.patch
+Patch152:	bz1872999-aws-vpc-move-ip-add-region-parameter.patch
+Patch153:	bz1881114-galera-recover-joining-non-existing-cluster.patch
+Patch154:	bz1815013-redis-parse-password-correctly-based-on-version.patch
+Patch155:	bz1763249-manpages-fix-pcs-syntax.patch
+Patch156:	bz1890068-gcp-pd-move-fix-partially-matched-disk_name.patch
+Patch157:	bz1848025-sybaseASE-run-verify-for-start-action-only.patch
+Patch158:	bz1861001-sybaseASE-add-logfile-parameter.patch
+Patch159:	bz1891835-galera-set-bootstrap-attribute-before-promote.patch
+Patch160:	bz1891855-galera-recover-2-node-cluster.patch
+Patch161:	bz1471182-crypt-1-new-ra.patch
+Patch162:	bz1471182-crypt-2-fix-bashism.patch
+Patch163:	bz1471182-crypt-3-fix-missing-and.patch
+Patch164:	bz1895811-aws-vpc-move-ip-dont-warn-for-expected-scenarios.patch
+Patch165:	bz1897570-aws-add-imdsv2-support.patch
+Patch166:	bz1886262-podman-recover-from-killed-conmon.patch
+Patch167:	bz1900015-podman-recover-from-storage-out-of-sync.patch
+Patch168:	bz1898690-crypt-make-key_file-crypt_type_not-unique.patch
+Patch169:	bz1899551-NovaEvacuate-fix-delay_evacuate-unset.patch
+Patch170:	bz1901357-crypt-1-support-symlink-devices.patch
+Patch171:	bz1902208-LVM-activate-stop-before-storage-service.patch
+Patch172:	bz1901357-crypt-2-dont-sanity-check-during-probe.patch
+Patch173:	bz1903677-ocf-shellfuncs-fix-traceback-redirection-bash5.patch
+Patch174:	bz1913932-1-gcp-vpc-move-add-project-parameter.patch
+Patch175:	bz1913932-2-gcp-vpc-move-route-fixes.patch
+Patch176:	bz1913932-3-gcp-vpc-move-route-make-vpc_network-optional.patch
+Patch177:	bz1937142-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
+Patch178:	bz1940363-1-galera-redis-use-output-as.patch
+Patch179:	bz1940363-2-bundle-disable-validate-with.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -277,7 +307,14 @@ Requires: /usr/sbin/fuser /bin/mount
 Requires: /sbin/fsck
 Requires: /usr/sbin/fsck.ext2 /usr/sbin/fsck.ext3 /usr/sbin/fsck.ext4
 Requires: /usr/sbin/fsck.xfs
-Requires: /sbin/mount.nfs /sbin/mount.nfs4 /usr/sbin/mount.cifs
+Requires: /sbin/mount.nfs /sbin/mount.nfs4
+%if 0%{?fedora} < 33 || (0%{?rhel} && 0%{?rhel} < 9) || (0%{?centos} && 0%{?centos} < 9) || 0%{?suse_version}
+%if (0%{?rhel} && 0%{?rhel} < 8) || (0%{?centos} && 0%{?centos} < 8)
+Requires: /usr/sbin/mount.cifs
+%else
+Recommends: /usr/sbin/mount.cifs
+%endif
+%endif
 
 # IPaddr2
 Requires: /sbin/ip
@@ -536,6 +573,36 @@ exit 1
 %patch147 -p1
 %patch148 -p1
 %patch149 -p1
+%patch150 -p1
+%patch151 -p1 -F1
+%patch152 -p1
+%patch153 -p1
+%patch154 -p1 -F1
+%patch155 -p1
+%patch156 -p1
+%patch157 -p1
+%patch158 -p1
+%patch159 -p1
+%patch160 -p1
+%patch161 -p1
+%patch162 -p1
+%patch163 -p1
+%patch164 -p1
+%patch165 -p1
+%patch166 -p1
+%patch167 -p1
+%patch168 -p1
+%patch169 -p1 -F2
+%patch170 -p1
+%patch171 -p1
+%patch172 -p1
+%patch173 -p1
+%patch174 -p1
+%patch175 -p1
+%patch176 -p1
+%patch177 -p1
+%patch178 -p1
+%patch179 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1099,15 +1166,105 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
-* Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-68.2
+* Mon Mar 22 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90
+- galera/rabbitmq-cluster/redis: run crm_mon without validation when
+  running in bundle
+
+  Resolves: rhbz#1940363
+
+* Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-89
 - azure-lb: redirect to avoid nc dying with EPIPE error
 
-  Resolves: rhbz#1937429
+  Resolves: rhbz#1937142
 
-* Wed Dec  9 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-68.1
+* Thu Feb 25 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-87
+- gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter and
+  make vpc_network parameter optional
+
+  Resolves: rhbz#1913932
+
+* Thu Dec  3 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-81
+- ocf-shellfuncs: fix traceback redirection for Bash 5+
+
+  Resolves: rhbz#1903677
+
+* Tue Dec  1 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-80
+- crypt: support symlink devices, and dont run sanity checks for probes
+
+  Resolves: rhbz#1901357
+
+* Mon Nov 30 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-79
+- LVM-activate: add drop-in during start-action to avoid getting
+  fenced during reboot
+
+  Resolves: rhbz#1902208
+
+* Wed Nov 25 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-77
+- NovaEvacuate: set delay_evacuate to 0 when it's not set
+
+  Resolves: rhbz#1899551
+
+* Tue Nov 24 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-76
+- podman: recover from killed conmon process
+- podman: recover from podman's storage being out of sync
+- crypt: make key_file and crypt_type parameters not unique
+
+  Resolves: rhbz#1886262
+  Resolves: rhbz#1900015
+  Resolves: rhbz#1898690
+
+* Fri Nov 13 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-75
 - AWS agents: add support for IMDSv2
 
-  Resolves: rhbz#1905587
+  Resolves: rhbz#1897570
+
+* Wed Nov 11 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-74
+- aws-vpc-move-ip: don't warn for expected scenarios
+
+  Resolves: rhbz#1895811
+
+* Mon Nov  2 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-73
+- crypt: new resource agent
+
+  Resolves: rhbz#1471182
+
+* Wed Oct 28 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-72
+- sybaseASE: Run verify_all() for start operation only
+- sybaseASE: add logfile parameter
+- galera: set bootstrap attribute before promote
+- galera: recover after network split in a 2-node cluster
+
+  Resolves: rhbz#1848025
+  Resolves: rhbz#1861001
+  Resolves: rhbz#1891835
+  Resolves: rhbz#1891855
+
+* Tue Oct 27 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-71
+- redis: parse password correctly based on version
+- all agents: fix pcs syntax in manpage for pcs 0.10+
+- gcp-pd-move: dont stop partially matched "disk_name"
+
+  Resolves: rhbz#1815013
+  Resolves: rhbz#1763249
+  Resolves: rhbz#1890068
+
+* Wed Oct  7 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-70
+- galera: recover from joining a non existing cluster
+
+  Resolves: rhbz#1881114
+
+* Wed Sep 23 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-69
+- pgsql: ignore masters re-promote
+- pgsql: add PostgreSQL 12 support
+- Make Samba/CIFS dependency weak
+- Filesystem: Support whitespace in device or directory name
+- aws-vpc-move-ip: add region parameter
+
+  Resolves: rhbz#1640587
+  Resolves: rhbz#1795535
+  Resolves: rhbz#1828600
+  Resolves: rhbz#1858752
+  Resolves: rhbz#1872999
 
 * Thu Aug 20 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-68
 - azure-lb: fix redirect issue
