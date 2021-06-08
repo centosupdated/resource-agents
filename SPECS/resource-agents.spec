@@ -99,7 +99,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	61%{?dist}.8
+Release:	61%{?dist}.11
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -250,6 +250,9 @@ Patch124:	bz1905737-aws-add-imdsv2-support.patch
 Patch125:	bz1913936-1-gcp-vpc-move-add-project-parameter.patch
 Patch126:	bz1913936-2-gcp-vpc-move-route-fixes.patch
 Patch127:	bz1913936-3-gcp-vpc-move-route-make-vpc_network-optional.patch
+Patch128:	bz1937151-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
+Patch129:	bz1939282-aws-vpc-move-ip-add-ENI-lookup.patch
+Patch130:	bz1935798-gcp-pd-move-fix-partially-matched-disk_name.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -444,7 +447,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.8
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.11
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -464,7 +467,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.8
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.11
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -616,6 +619,9 @@ exit 1
 %patch125 -p1
 %patch126 -p1
 %patch127 -p1
+%patch128 -p1
+%patch129 -p1 -F2
+%patch130 -p1
 
 # add SAPHana agents to Makefile.am
 mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
@@ -1276,6 +1282,21 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Apr 21 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.11
+- gcp-pd-move: dont stop partially matched "disk_name"
+
+  Resolves: rhbz#1935798
+
+* Thu Mar 25 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.10
+- aws-vpc-move-ip: add ENI lookup
+
+  Resolves: rhbz#1939282
+
+* Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.9
+- azure-lb: redirect to avoid nc dying with EPIPE error
+
+  Resolves: rhbz#1937151
+
 * Mon Mar  1 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.8
 - gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter and
   make vpc_network parameter optional
