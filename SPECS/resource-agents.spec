@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	95%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	96%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -280,6 +280,7 @@ Patch188:	bz1934651-db2-add-PRIMARY-REMOTE_CATCHUP_PENDING-CONNECTED.patch
 Patch189:	bz1872754-pgsqlms-new-ra.patch
 Patch190:	bz1957765-gcp-vpc-move-vip-retry.patch
 Patch191:	bz1969968-lvmlockd-remove-with_cmirrord.patch
+Patch192:	bz1972035-LVM-activate-fix-drop-in.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -644,6 +645,7 @@ exit 1
 %patch189 -p1
 %patch190 -p1
 %patch191 -p1
+%patch192 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1225,6 +1227,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Tue Jun 15 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-96
+- LVM-activate: fix drop-in check to avoid re-creating drop-in
+
+  Resolves: rhbz#1972035
+
 * Fri Jun 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-95
 - lvmlockd: remove cmirrord support, as cmirrord is incompatible w/lvmlockd
 
