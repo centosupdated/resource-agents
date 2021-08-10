@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.6
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -270,6 +270,7 @@ Patch178:	bz1940363-1-galera-redis-use-output-as.patch
 Patch179:	bz1940363-2-bundle-disable-validate-with.patch
 Patch180:	bz1943093-aws-vpc-move-ip-add-ENI-lookup.patch
 Patch181:	bz1973035-podman-fix-container-creation-race.patch
+Patch182:	bz1986868-podman-return-not-running-probe.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -607,6 +608,7 @@ exit 1
 %patch179 -p1
 %patch180 -p1 -F2
 %patch181 -p1
+%patch182 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1170,6 +1172,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Wed Jul 28 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.6
+- podman: return NOT_RUNNING when monitor cmd fails
+
+  Resolves: rhbz#1986868
+
 * Thu Jun 17 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.5
 - podman: fix possible race during container creation
 
