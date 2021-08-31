@@ -99,7 +99,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	61%{?dist}.11
+Release:	61%{?dist}.13
 License:	GPLv2+ and LGPLv2+ and ASL 2.0
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -253,6 +253,9 @@ Patch127:	bz1913936-3-gcp-vpc-move-route-make-vpc_network-optional.patch
 Patch128:	bz1937151-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
 Patch129:	bz1939282-aws-vpc-move-ip-add-ENI-lookup.patch
 Patch130:	bz1935798-gcp-pd-move-fix-partially-matched-disk_name.patch
+
+# SAPHana*
+Patch500:	bz1855888-SAPHana-use-actual-mode.patch
 
 # bundle patches
 Patch1000:	bz1568588-7-gcp-bundled.patch
@@ -447,7 +450,7 @@ SAP instances to be managed in a cluster environment.
 License:	GPLv2+
 Summary:	SAP HANA Scale-Out cluster resource agents
 Version:	0.164.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.11
+Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.13
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -467,7 +470,7 @@ environment.
 License:	GPLv2+
 Summary:	SAP cluster connector script
 Version:	3.0.1
-Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.11
+Release:	37%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.13
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
@@ -633,6 +636,7 @@ sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\         
 
 # change provider company
 sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
+%patch500 -p1
 
 # bundles
 mkdir -p %{bundled_lib_dir}
@@ -1282,6 +1286,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Thu Jul 22 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.13
+- SAPHana: use actual_mode from global.ini and fallback to mode when
+  it's not set
+
+  Resolves: rhbz#1855888
+
 * Wed Apr 21 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-61.11
 - gcp-pd-move: dont stop partially matched "disk_name"
 
