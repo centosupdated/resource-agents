@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.6
+Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.7
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -271,6 +271,7 @@ Patch179:	bz1940363-2-bundle-disable-validate-with.patch
 Patch180:	bz1943093-aws-vpc-move-ip-add-ENI-lookup.patch
 Patch181:	bz1973035-podman-fix-container-creation-race.patch
 Patch182:	bz1986868-podman-return-not-running-probe.patch
+Patch183:	bz1972236-LVM-activate-fix-drop-in.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -609,6 +610,7 @@ exit 1
 %patch180 -p1 -F2
 %patch181 -p1
 %patch182 -p1
+%patch183 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -1172,6 +1174,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %endif
 
 %changelog
+* Tue Aug  3 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.7
+- LVM-activate: fix drop-in check to avoid re-creating drop-in
+
+  Resolves: rhbz#1972236
+
 * Wed Jul 28 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.6
 - podman: return NOT_RUNNING when monitor cmd fails
 
