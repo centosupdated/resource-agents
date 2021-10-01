@@ -1,7 +1,7 @@
-diff -uNr a/doc/man/Makefile.am b/doc/man/Makefile.am
---- a/doc/man/Makefile.am	2018-06-27 13:22:31.576628598 +0200
-+++ b/doc/man/Makefile.am	2018-06-27 13:47:15.902753673 +0200
-@@ -75,6 +75,8 @@
+diff --color -uNr a/doc/man/Makefile.am b/doc/man/Makefile.am
+--- a/doc/man/Makefile.am	2021-08-25 09:31:14.033615965 +0200
++++ b/doc/man/Makefile.am	2021-08-24 17:59:40.679372762 +0200
+@@ -97,6 +97,8 @@
                            ocf_heartbeat_ManageRAID.7 \
                            ocf_heartbeat_ManageVE.7 \
                            ocf_heartbeat_NodeUtilization.7 \
@@ -10,9 +10,9 @@ diff -uNr a/doc/man/Makefile.am b/doc/man/Makefile.am
                            ocf_heartbeat_Pure-FTPd.7 \
                            ocf_heartbeat_Raid1.7 \
                            ocf_heartbeat_Route.7 \
-diff -uNr a/heartbeat/Makefile.am b/heartbeat/Makefile.am
---- a/heartbeat/Makefile.am	2018-06-27 13:22:31.574628625 +0200
-+++ b/heartbeat/Makefile.am	2018-06-27 13:46:23.621453631 +0200
+diff --color -uNr a/heartbeat/Makefile.am b/heartbeat/Makefile.am
+--- a/heartbeat/Makefile.am	2021-08-25 09:31:14.034615967 +0200
++++ b/heartbeat/Makefile.am	2021-08-24 17:59:40.679372762 +0200
 @@ -29,6 +29,8 @@
  
  ocfdir		        = $(OCF_RA_DIR_PREFIX)/heartbeat
@@ -23,18 +23,18 @@ diff -uNr a/heartbeat/Makefile.am b/heartbeat/Makefile.am
  dtd_DATA		= ra-api-1.dtd metadata.rng
  
 @@ -50,6 +52,9 @@
- IPv6addr_LDADD          = -lplumb $(LIBNETLIBS)
+ send_ua_SOURCES         = send_ua.c IPv6addr_utils.c
  send_ua_LDADD           = $(LIBNETLIBS)
  
 +osp_SCRIPTS	     =  nova-compute-wait	\
 +			NovaEvacuate
 +
- ocf_SCRIPTS	     =  AoEtarget		\
+ ocf_SCRIPTS	      = AoEtarget		\
  			AudibleAlarm		\
  			ClusterMon		\
-diff -uNr a/heartbeat/nova-compute-wait b/heartbeat/nova-compute-wait
+diff --color -uNr a/heartbeat/nova-compute-wait b/heartbeat/nova-compute-wait
 --- a/heartbeat/nova-compute-wait	1970-01-01 01:00:00.000000000 +0100
-+++ b/heartbeat/nova-compute-wait	2018-06-27 13:27:15.166830889 +0200
++++ b/heartbeat/nova-compute-wait	2021-08-24 17:59:40.678372759 +0200
 @@ -0,0 +1,317 @@
 +#!/bin/sh
 +# Copyright 2015 Red Hat, Inc.
@@ -353,11 +353,11 @@ diff -uNr a/heartbeat/nova-compute-wait b/heartbeat/nova-compute-wait
 +ocf_log debug "${OCF_RESOURCE_INSTANCE} $__OCF_ACTION : $rc"
 +exit $rc
 +
-diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
+diff --color -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
 --- a/heartbeat/NovaEvacuate	1970-01-01 01:00:00.000000000 +0100
-+++ b/heartbeat/NovaEvacuate	2018-06-27 13:27:18.835781756 +0200
-@@ -0,0 +1,388 @@
-+#!/bin/sh
++++ b/heartbeat/NovaEvacuate	2021-08-24 17:59:40.682372770 +0200
+@@ -0,0 +1,407 @@
++#!/bin/bash
 +#
 +# Copyright 2015 Red Hat, Inc.
 +#
@@ -486,6 +486,15 @@ diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
 +<content type="boolean" default="0" />
 +</parameter>
 +
++<parameter name="evacuate_delay" unique="0" required="0">
++<longdesc lang="en">
++Allows delaying the nova evacuate API call, e.g. to give a storage array time to clean
++up eventual locks/leases.
++</longdesc>
++<shortdesc lang="en">Nova evacuate delay</shortdesc>
++<content type="integer" default="0" />
++</parameter>
++
 +</parameters>
 +
 +<actions>
@@ -575,6 +584,11 @@ diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
 +		fence_agent="fence_evacuate"
 +	    fi
 +
++            if [ ${OCF_RESKEY_evacuate_delay} != 0 ]; then
++                ocf_log info "Delaying nova evacuate by $OCF_RESKEY_evacuate_delay seconds"
++                sleep ${OCF_RESKEY_evacuate_delay}
++            fi
++
 +	    ocf_log notice "Initiating evacuation of $node with $fence_agent"
 +	    $fence_agent ${fence_options} -o status -n ${node}
 +	    if [ $? = 1 ]; then
@@ -610,7 +624,8 @@ diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
 +    fi
 +
 +    handle_evacuations $(
-+        attrd_updater -n evacuate -A |
++        attrd_updater -n evacuate -A \
++            2> >(grep -v "attribute does not exist" 1>&2) |
 +            sed 's/ value=""/ value="no"/' |
 +            tr '="' '  ' |
 +            awk '{print $4" "$6}'
@@ -704,6 +719,10 @@ diff -uNr a/heartbeat/NovaEvacuate b/heartbeat/NovaEvacuate
 +	    ;;
 +	esac
 +	fence_options="${fence_options} -e ${OCF_RESKEY_endpoint_type}"
++    fi
++
++    if [ -z "${OCF_RESKEY_evacuate_delay}" ]; then
++        OCF_RESKEY_evacuate_delay=0
 +    fi
 +
 +    if [ $rc != $OCF_SUCCESS ]; then

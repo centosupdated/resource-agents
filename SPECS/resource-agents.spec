@@ -20,7 +20,7 @@
 #
 
 %global upstream_prefix ClusterLabs-resource-agents
-%global upstream_version e711383f
+%global upstream_version 55a4e2c9
 
 # bundles
 %global bundled_lib_dir		bundled
@@ -69,8 +69,8 @@
 
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
-Version:	4.1.1
-Release:	98%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Version:	4.9.0
+Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -89,212 +89,22 @@ Source7:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
 Source8:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
 Source9:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
-Patch1:		LVM-volume_group_check_only.patch
-Patch2:		bz1552330-vdo-vol.patch
-Patch3:		IPaddr2-monitor_retries.patch
-Patch4:		VirtualDomain-stateless-support.patch
-Patch5:		1-configure-add-python-path-detection.patch
-Patch6:		2-ci-skip-python-agents-in-shellcheck.patch
-Patch7:		3-gcp-vpc-move-vip.patch
-Patch8:		4-gcp-vpc-move-route.patch
-Patch9:		5-python-library.patch
-Patch10:	dont-use-ocf_attribute_target-for-metadata.patch
-Patch11:	LVM-activate-fix-issue-with-dashes.patch
-Patch12:	6-gcp-move-vip-filter-aggregatedlist.patch
-Patch13:	aliyun-vpc-move-ip-1.patch
-Patch14:	aliyun-vpc-move-ip-2-fixes.patch
-Patch15:	aliyun-vpc-move-ip-3-fix-manpage.patch
-Patch16:	build-add-missing-manpages.patch
-Patch17:	findif-only-match-lines-with-netmasks.patch
-Patch18:	7-gcp-stackdriver-logging-note.patch
-Patch19:	LVM-fix-missing-dash.patch
-Patch20:	lvmlockd-add-cmirrord-support.patch
-Patch21:	LVM-activate-1-warn-vg_access_mode.patch
-Patch22:	bz1607607-podman.patch
-Patch23:	aliyun-vpc-move-ip-5-improve-metadata-manpage.patch
-Patch24:	aws-vpc-move-ip-1-avoid-false-positive-monitor.patch
-Patch25:	aws-vpc-move-ip-2-avoid-false-positive-monitor.patch
-Patch26:	LVM-activate-2-parameters-access-mode-fixes.patch
-Patch27:	timeout-interval-add-s-suffix.patch
-Patch28:	metadata-add-missing-s-suffix.patch
-Patch29:	bz1631291-systemd-tmpfiles-configurable-path.patch
-Patch30:	nfsserver-mount-rpc_pipefs.patch
-Patch31:	bz1635785-redis-pidof-basename.patch
-Patch32:	bz1642027-nfsserver-var-lib-nfs-fix.patch
-Patch33:	bz1662466-vdo-vol-fix-monitor-action.patch
-Patch34:	bz1643307-LVM-activate-dont-fail-initial-probe.patch
-Patch35:	bz1658664-LVM-activate-dont-require-locking_type.patch
-Patch36:	bz1689184-Squid-1-fix-pidfile-issue.patch
-Patch37:	bz1667414-1-LVM-activate-support-LVs-from-same-VG.patch
-Patch38:	bz1667414-2-LVM-activate-only-count-volumes.patch
-Patch39:	bz1666691-tomcat-use-systemd-when-catalina.sh-unavailable.patch
-Patch40:	bz1693662-aws-vpc-move-ip-avoid-possible-race-condition.patch
-Patch41:	bz1695656-gcp-vpc-move-route-vip-fix-python3-encoding.patch
-Patch42:	bz1697559-aws-vpc-move-ip-1-multi-route-table-support.patch
-Patch43:	bz1697559-aws-vpc-move-ip-2-fix-route-update-multi-NICs.patch
-Patch44:	bz1669140-Route-make-family-parameter-optional.patch
-Patch45:	bz1683548-redis-mute-password-warning.patch
-Patch46:	bz1692413-1-iSCSITarget-create-iqn-when-it-doesnt-exist.patch
-Patch47:	bz1689184-Squid-2-dont-run-pgrep-without-PID.patch
-Patch48:	bz1707969-1-ocf_log-do-not-log-debug-when-HA_debug-unset.patch
-Patch49:	bz1707969-2-ocf_is_true-add-True-to-regexp.patch
-Patch50:	bz1717759-Filesystem-remove-notify-action-from-metadata.patch
-Patch51:	bz1719684-dhcpd-keep-SELinux-context-chroot.patch
-Patch52:	bz1718219-podman-1-avoid-double-inspect-call.patch
-Patch53:	bz1718219-podman-2-improve-monitor-action.patch
-Patch54:	bz1718219-podman-3-remove-docker-remnant.patch
-Patch55:	bz1718219-podman-4-use-exec-to-avoid-performance-issues.patch
-Patch56:	bz1730455-LVM-activate-fix-monitor-hang.patch
-Patch57:	bz1732867-CTDB-1-explicitly-use-bash-shell.patch
-Patch58:	bz1732867-CTDB-2-add-ctdb_max_open_files-parameter.patch
-Patch59:	bz1732867-CTDB-3-fixes.patch
-Patch60:	bz1732867-CTDB-4-add-v4.9-support.patch
-Patch61:	bz1692413-2-iSCSILogicalUnit-create-acls-fix.patch
-Patch62:	bz1736746-podman-drop-in-support.patch
-Patch63:	bz1692960-mysql-galera-runuser-su-to-avoid-dac_override.patch
-Patch64:	bz1745713-rabbitmq-cluster-1-monitor-mnesia-status.patch
-Patch65:	bz1745713-rabbitmq-cluster-2-fail-when-in-minority-partition.patch
-Patch66:	bz1745713-rabbitmq-cluster-3-fix-stop-regression.patch
-Patch67:	bz1745713-rabbitmq-cluster-4-retry-start-cluster-join-fails.patch
-Patch68:	bz1745713-rabbitmq-cluster-5-ensure-node-attribures-removed.patch
-Patch69:	bz1745713-rabbitmq-cluster-6-debug-log-mnesia-query-fails.patch
-Patch70:	bz1745713-rabbitmq-cluster-7-suppress-additional-output.patch
-Patch71:	bz1695039-LVM-activate-return-NOT_RUNNING-rejoin-cluster.patch
-Patch72:	bz1738428-LVM-activate-detect-volume-without-reboot.patch
-Patch73:	bz1744103-Filesystem-1-monitor-symlink-support.patch
-Patch74:	bz1744103-Filesystem-2-add-symlink-support.patch
-Patch75:	bz1744103-Filesystem-3-fix-umount-disk-failure.patch
-Patch76:	bz1744103-Filesystem-4-fix-readlink-issue.patch
-Patch77:	bz1744140-Filesystem-1-avoid-corrupt-mount-list.patch
-Patch78:	bz1744140-Filesystem-2-prevent-killing-bind-mount.patch
-Patch79:	bz1744140-Filesystem-3-improved-bind-mount-check.patch
-Patch80:	bz1757837-IPsrcaddr-fix-regression-without-NetworkManager.patch
-Patch81:	bz1744224-IPsrcaddr-1-add-destination-and-table-parameters.patch
-Patch82:	bz1748768-docker-fix-stop-issues.patch
-Patch83:	bz1750261-Route-1-dont-fence-when-parameters-not-set.patch
-Patch84:	bz1750352-rabbitmq-cluster-restore-users-single-node-mode.patch
-Patch85:	bz1751700-IPaddr2-1-sanitize-IPv6-IPs.patch
-Patch86:	bz1751700-IPaddr2-2-return-empty-when-sanitation-fails.patch
-Patch87:	bz1751962-nfsserver-1-systemd-perf-improvements.patch
-Patch88:	bz1751962-nfsserver-2-systemd-use-no-legend.patch
-Patch89:	bz1755760-NovaEvacuate-evacuate_delay.patch
-Patch90:	bz1750261-Route-2-validate-start-validate-all.patch
-Patch91:	bz1741843-LVM-activate-partial-activation.patch
-Patch92:	bz1764888-exportfs-allow-same-fsid.patch
-Patch93:	bz1765128-mysql-galera-fix-incorrect-rc.patch
-Patch94:	bz1741042-IPaddr2-add-noprefixroute-parameter.patch
-Patch95:	bz1744224-IPsrcaddr-2-local-rule-destination-fixes.patch
-Patch96:	bz1788889-podman-improve-image-exist-check.patch
-Patch97:	bz1744224-IPsrcaddr-3-fix-probe-issues.patch
-Patch98:	bz1767916-IPaddr2-clusterip-not-supported.patch
-Patch99:	bz1777381-Filesystem-1-refresh-UUID.patch
-Patch100:	bz1777381-Filesystem-2-udev-settle.patch
-Patch101:	bz1744224-IPsrcaddr-4-fix-hardcoded-device.patch
-Patch102:	bz1792196-rabbitmq-cluster-delete-nodename-when-stop-fails.patch
-Patch103:	bz1808468-1-lvmlockd-fix-conditionals.patch
-Patch104:	bz1808468-2-remove-locking_type.patch
-Patch105:	bz1759115-aws-vpc-route53-1-update.patch
-Patch106:	bz1804658-azure-lb-1-remove-status-metadata.patch
-Patch107:	bz1804658-azure-lb-2-add-socat-support.patch
-Patch108:	bz1810466-aws-vpc-move-ip-1-add-routing_table_role.patch
-Patch109:	bz1810466-aws-vpc-move-ip-2-update-metadata.patch
-Patch110:	bz1792237-redis-1-fix-validate-all.patch
-Patch111:	bz1792237-redis-2-run-validate-during-start.patch
-Patch112:	bz1817432-use-safe-temp-file-location.patch
-Patch113:	bz1817598-ocf_is_clone-1-fix-clone-max-can-be-0.patch
-Patch114:	bz1817598-ocf_is_clone-2-update-comment.patch
-Patch115:	bz1819021-aws-vpc-move-ip-delete-remaining-route-entries.patch
-Patch116:	bz1759115-aws-vpc-route53-2-add-public-and-secondary-ip-support.patch
-Patch117:	bz1633251-gcp-pd-move-1.patch
-Patch118:	bz1633251-gcp-pd-move-2-use-OCF_FUNCTIONS_DIR.patch
-Patch119:	bz1633251-gcp-pd-move-3-add-stackdriver_logging-to-metadata.patch
-Patch120:	bz1819965-1-ocf.py-update.patch
-Patch121:	bz1819965-2-azure-events.patch
-Patch122:	bz1759115-aws-vpc-route53-3-awscli-property.patch
-Patch123:	bz1744190-pgsql-1-set-primary-standby-initial-score.patch
-Patch124:	bz1744190-pgsql-2-improve-start-checks.patch
-Patch125:	bz1820523-exportfs-1-add-symlink-support.patch
-Patch126:	bz1832321-rabbitmq-cluster-increase-wait-timeout.patch
-Patch127:	bz1818997-nfsserver-1-fix-nfsv4-only-support.patch
-Patch128:	bz1830716-NovaEvacuate-suppress-expected-error.patch
-Patch129:	bz1836945-db2-hadr-promote-standby-node.patch
-Patch130:	bz1633251-gcp-pd-move-4-fixes-and-improvements.patch
-Patch131:	bz1633251-gcp-pd-move-5-bundle.patch
-Patch132:	bz1839721-podman-force-rm-container-if-rm-fails.patch
-Patch133:	bz1820523-exportfs-2-fix-monitor-action.patch
-Patch134:	bz1843999-aliyun-vpc-move-ip-log-output-when-failing.patch
-Patch135:	bz1845574-azure-events-1-handle-exceptions-in-urlopen.patch
-Patch136:	bz1845581-nfsserver-dont-log-error-message-file-doesnt-exist.patch
-Patch137:	bz1845583-exportfs-1-describe-clientspec-format-in-metadata.patch
-Patch138:	bz1845583-exportfs-2-fix-typo.patch
-Patch139:	bz1814896-Filesystem-fast_stop-default-to-no-for-GFS2.patch
-Patch140:	bz1836186-pgsql-support-Pacemaker-v2.03-output.patch
-Patch141:	bz1819965-3-azure-events-decode-when-type-not-str.patch
-Patch142:	bz1818997-nfsserver-2-stop-nfsdcld-if-present.patch
-Patch143:	bz1818997-3-nfsserver-nfsnotify-fix-selinux-label-issue.patch
-Patch144:	bz1845574-azure-events-2-import-urlerror-encode-postdata.patch
-Patch145:	bz1846733-gcp-vpc-move-vip-1-support-multiple-alias-ips.patch
-Patch146:	bz1846733-gcp-vpc-move-vip-2-fix-list-sort.patch
-Patch147:	bz1850778-azure-lb-fix-redirect-issue.patch
-Patch148:	bz1640587-pgsql-ignore-masters-re-promote.patch
-Patch149:	bz1795535-pgsql-1-add-postgresql-12-support.patch
-Patch150:	bz1795535-pgsql-2-fix-uppercase-hostname-support.patch
-Patch151:	bz1858752-Filesystem-support-whitespace-device-dir.patch
-Patch152:	bz1872999-aws-vpc-move-ip-add-region-parameter.patch
-Patch153:	bz1881114-galera-recover-joining-non-existing-cluster.patch
-Patch154:	bz1815013-redis-parse-password-correctly-based-on-version.patch
-Patch155:	bz1763249-manpages-fix-pcs-syntax.patch
-Patch156:	bz1890068-gcp-pd-move-fix-partially-matched-disk_name.patch
-Patch157:	bz1848025-sybaseASE-run-verify-for-start-action-only.patch
-Patch158:	bz1861001-sybaseASE-add-logfile-parameter.patch
-Patch159:	bz1891835-galera-set-bootstrap-attribute-before-promote.patch
-Patch160:	bz1891855-galera-recover-2-node-cluster.patch
-Patch161:	bz1471182-crypt-1-new-ra.patch
-Patch162:	bz1471182-crypt-2-fix-bashism.patch
-Patch163:	bz1471182-crypt-3-fix-missing-and.patch
-Patch164:	bz1895811-aws-vpc-move-ip-dont-warn-for-expected-scenarios.patch
-Patch165:	bz1897570-aws-add-imdsv2-support.patch
-Patch166:	bz1886262-podman-recover-from-killed-conmon.patch
-Patch167:	bz1900015-podman-recover-from-storage-out-of-sync.patch
-Patch168:	bz1898690-crypt-make-key_file-crypt_type_not-unique.patch
-Patch169:	bz1899551-NovaEvacuate-fix-delay_evacuate-unset.patch
-Patch170:	bz1901357-crypt-1-support-symlink-devices.patch
-Patch171:	bz1902208-LVM-activate-stop-before-storage-service.patch
-Patch172:	bz1901357-crypt-2-dont-sanity-check-during-probe.patch
-Patch173:	bz1903677-ocf-shellfuncs-fix-traceback-redirection-bash5.patch
-Patch174:	bz1913932-1-gcp-vpc-move-add-project-parameter.patch
-Patch175:	bz1913932-2-gcp-vpc-move-route-fixes.patch
-Patch176:	bz1913932-3-gcp-vpc-move-route-make-vpc_network-optional.patch
-Patch177:	bz1937142-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
-Patch178:	bz1940363-1-galera-redis-use-output-as.patch
-Patch179:	bz1940363-2-bundle-disable-validate-with.patch
-Patch180:	bz1891883-ethmonitor-vlan-fix.patch
-Patch181:	bz1902045-iface-vlan-vlan-not-unique.patch
-Patch182:	bz1924363-nfsserver-error-check-unmount.patch
-Patch183:	bz1932863-VirtualDomain-fix-pid-status.patch
-Patch184:	bz1920698-podman-return-not-running-probe.patch
-Patch185:	bz1939992-awsvip-dont-partially-match-IPs.patch
-Patch186:	bz1940094-aws-agents-dont-spam-logs.patch
-Patch187:	bz1939281-aws-vpc-move-ip-add-ENI-lookup.patch
-Patch188:	bz1934651-db2-add-PRIMARY-REMOTE_CATCHUP_PENDING-CONNECTED.patch
-Patch189:	bz1872754-pgsqlms-new-ra.patch
-Patch190:	bz1957765-gcp-vpc-move-vip-retry.patch
-Patch191:	bz1969968-lvmlockd-remove-with_cmirrord.patch
-Patch192:	bz1972035-LVM-activate-fix-drop-in.patch
-Patch193:	bz1972743-podman-fix-container-creation-race.patch
-Patch194:	bz1509319-storage-mon-new-ra.patch
+Patch1:		bz1872754-pgsqlms-new-ra.patch
+Patch2:		bz1995178-storage-mon-fix-typo.patch
+Patch3:		bz2008333-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
 Patch1001:	8-google-cloud-sdk-fixes.patch
 Patch1002:	9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
 Patch1003:	10-gcloud-support-info.patch
-Patch1004:	bz1691456-gcloud-dont-detect-python2.patch
-Patch1005:	aliyun-vpc-move-ip-4-bundled.patch
-Patch1006:	python3-syntax-fixes.patch
-Patch1007:	aliyuncli-python3-fixes.patch
-Patch1008:	bz1935422-python-pygments-fix-CVE-2021-20270.patch
-Patch1009:	bz1943464-python-pygments-fix-CVE-2021-27291.patch
+Patch1004:	gcp-configure-skip-bundled-lib-checks.patch
+Patch1005:	bz1691456-gcloud-dont-detect-python2.patch
+Patch1006:	aliyun-vpc-move-ip-4-bundled.patch
+Patch1007:	python3-syntax-fixes.patch
+Patch1008:	aliyuncli-python3-fixes.patch
+Patch1009:	bz1935422-python-pygments-fix-CVE-2021-20270.patch
+Patch1010:	bz1943464-python-pygments-fix-CVE-2021-27291.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -459,197 +269,6 @@ exit 1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
-%patch29 -p1
-%patch30 -p1
-%patch31 -p1
-%patch32 -p1
-%patch33 -p1
-%patch34 -p1
-%patch35 -p1
-%patch36 -p1
-%patch37 -p1
-%patch38 -p1
-%patch39 -p1
-%patch40 -p1 -F2
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
-%patch44 -p1
-%patch45 -p1
-%patch46 -p1
-%patch47 -p1
-%patch48 -p1
-%patch49 -p1
-%patch50 -p1
-%patch51 -p1
-%patch52 -p1
-%patch53 -p1
-%patch54 -p1
-%patch55 -p1
-%patch56 -p1
-%patch57 -p1
-%patch58 -p1
-%patch59 -p1
-%patch60 -p1 -F1
-%patch61 -p1
-%patch62 -p1 -F2
-%patch63 -p1
-%patch64 -p1
-%patch65 -p1
-%patch66 -p1
-%patch67 -p1
-%patch68 -p1
-%patch69 -p1
-%patch70 -p1
-%patch71 -p1
-%patch72 -p1
-%patch73 -p1
-%patch74 -p1
-%patch75 -p1
-%patch76 -p1
-%patch77 -p1
-%patch78 -p1
-%patch79 -p1
-%patch80 -p1
-%patch81 -p1
-%patch82 -p1
-%patch83 -p1
-%patch84 -p1
-%patch85 -p1
-%patch86 -p1
-%patch87 -p1
-%patch88 -p1
-%patch89 -p1
-%patch90 -p1
-%patch91 -p1
-%patch92 -p1
-%patch93 -p1
-%patch94 -p1 -F2
-%patch95 -p1
-%patch96 -p1
-%patch97 -p1
-%patch98 -p1
-%patch99 -p1
-%patch100 -p1
-%patch101 -p1
-%patch102 -p1
-%patch103 -p1
-%patch104 -p1
-%patch105 -p1
-%patch106 -p1
-%patch107 -p1
-%patch108 -p1
-%patch109 -p1
-%patch110 -p1
-%patch111 -p1
-%patch112 -p1
-%patch113 -p1
-%patch114 -p1
-%patch115 -p1
-%patch116 -p1
-%patch117 -p1
-%patch118 -p1
-%patch119 -p1
-%patch120 -p1
-%patch121 -p1
-%patch122 -p1
-%patch123 -p1
-%patch124 -p1
-%patch125 -p1
-%patch126 -p1
-%patch127 -p1
-%patch128 -p1 -F2
-%patch129 -p1
-%patch130 -p1
-%patch131 -p1
-%patch132 -p1
-%patch133 -p1
-%patch134 -p1
-%patch135 -p1
-%patch136 -p1
-%patch137 -p1
-%patch138 -p1
-%patch139 -p1
-%patch140 -p1
-%patch141 -p1
-%patch142 -p1
-%patch143 -p1
-%patch144 -p1
-%patch145 -p1
-%patch146 -p1
-%patch147 -p1
-%patch148 -p1
-%patch149 -p1
-%patch150 -p1
-%patch151 -p1 -F1
-%patch152 -p1
-%patch153 -p1
-%patch154 -p1 -F1
-%patch155 -p1
-%patch156 -p1
-%patch157 -p1
-%patch158 -p1
-%patch159 -p1
-%patch160 -p1
-%patch161 -p1
-%patch162 -p1
-%patch163 -p1
-%patch164 -p1
-%patch165 -p1
-%patch166 -p1
-%patch167 -p1
-%patch168 -p1
-%patch169 -p1 -F2
-%patch170 -p1
-%patch171 -p1
-%patch172 -p1
-%patch173 -p1
-%patch174 -p1
-%patch175 -p1
-%patch176 -p1
-%patch177 -p1
-%patch178 -p1
-%patch179 -p1
-%patch180 -p1
-%patch181 -p1
-%patch182 -p1
-%patch183 -p1
-%patch184 -p1
-%patch185 -p1
-%patch186 -p1
-%patch187 -p1 -F2
-%patch188 -p1
-%patch189 -p1
-%patch190 -p1
-%patch191 -p1
-%patch192 -p1
-%patch193 -p1
-%patch194 -p1 -F2
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -672,15 +291,17 @@ tar -xzf %SOURCE2 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/%{httplib2}-%{httplib2_version} %{httplib2_dir}
 
 # gcp*: append bundled-directory to search path, gcloud-ra
-%patch1000 -p1
+%patch1000 -p1 -F2
 # google-cloud-sdk fixes
 %patch1001 -p1
 # replace python-rsa with python-cryptography
 %patch1002 -p1
 # gcloud support info
 %patch1003 -p1
-# gcloud remove python 2 detection
+# configure: skip bundled gcp lib checks
 %patch1004 -p1
+# gcloud remove python 2 detection
+%patch1005 -p1
 # rename gcloud
 mv %{googlecloudsdk_dir}/bin/gcloud %{googlecloudsdk_dir}/bin/gcloud-ra
 # keep googleapiclient
@@ -787,16 +408,16 @@ mv %{bundled_lib_dir}/aliyun/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
 # aliyun*: use bundled libraries
-%patch1005 -p1
+%patch1006 -p1
 
 # aliyun Python 3 fixes
-%patch1006 -p1
 %patch1007 -p1
+%patch1008 -p1
 
 # fix CVE's in python-pygments
 pushd %{googlecloudsdk_dir}/lib/third_party
-%patch1008 -p1 -F2
 %patch1009 -p1 -F2
+%patch1010 -p1 -F2
 popd
 %endif
 
@@ -829,10 +450,10 @@ export CFLAGS
 	PYTHON="%{__python3}" \
 	%{conf_opt_fatal} \
 %if %{defined _unitdir}
-    --with-systemdsystemunitdir=%{_unitdir} \
+    SYSTEMD_UNIT_DIR=%{_unitdir} \
 %endif
 %if %{defined _tmpfilesdir}
-    --with-systemdtmpfilesdir=%{_tmpfilesdir} \
+    SYSTEMD_TMPFILES_DIR=%{_tmpfilesdir} \
     --with-rsctmpdir=/run/resource-agents \
 %endif
 	--with-pkg-name=%{name} \
@@ -990,6 +611,8 @@ rm -rf %{buildroot}
 %{_usr}/lib/ocf/resource.d/redhat
 %endif
 
+%{_datadir}/pkgconfig/%{name}.pc
+
 %if %{defined _unitdir}
 %{_unitdir}/resource-agents-deps.target
 %endif
@@ -1041,69 +664,74 @@ rm -rf %{buildroot}
 ###
 # Unsupported
 ###
-%exclude /usr/lib/ocf/resource.d/heartbeat/clvm
-%exclude /usr/lib/ocf/resource.d/heartbeat/LVM
-%exclude /usr/lib/ocf/resource.d/heartbeat/AoEtarget
-%exclude /usr/lib/ocf/resource.d/heartbeat/AudibleAlarm
-%exclude /usr/lib/ocf/resource.d/heartbeat/ClusterMon
-%exclude /usr/lib/ocf/resource.d/heartbeat/EvmsSCC
-%exclude /usr/lib/ocf/resource.d/heartbeat/Evmsd
-%exclude /usr/lib/ocf/resource.d/heartbeat/ICP
-%exclude /usr/lib/ocf/resource.d/heartbeat/LinuxSCSI
-%exclude /usr/lib/ocf/resource.d/heartbeat/ManageRAID
-%exclude /usr/lib/ocf/resource.d/heartbeat/ManageVE
-%exclude /usr/lib/ocf/resource.d/heartbeat/Pure-FTPd
-%exclude /usr/lib/ocf/resource.d/heartbeat/Raid1
-%exclude /usr/lib/ocf/resource.d/heartbeat/ServeRAID
-%exclude /usr/lib/ocf/resource.d/heartbeat/SphinxSearchDaemon
-%exclude /usr/lib/ocf/resource.d/heartbeat/Stateful
-%exclude /usr/lib/ocf/resource.d/heartbeat/SysInfo
-%exclude /usr/lib/ocf/resource.d/heartbeat/VIPArip
-%exclude /usr/lib/ocf/resource.d/heartbeat/WAS
-%exclude /usr/lib/ocf/resource.d/heartbeat/WAS6
-%exclude /usr/lib/ocf/resource.d/heartbeat/WinPopup
-%exclude /usr/lib/ocf/resource.d/heartbeat/Xen
-%exclude /usr/lib/ocf/resource.d/heartbeat/anything
-%exclude /usr/lib/ocf/resource.d/heartbeat/asterisk
-%exclude /usr/lib/ocf/resource.d/heartbeat/dnsupdate
-%exclude /usr/lib/ocf/resource.d/heartbeat/eDir88
-%exclude /usr/lib/ocf/resource.d/heartbeat/fio
-%exclude /usr/lib/ocf/resource.d/heartbeat/ids
-%exclude /usr/lib/ocf/resource.d/heartbeat/iface-bridge
-%exclude /usr/lib/ocf/resource.d/heartbeat/ipsec
-%exclude /usr/lib/ocf/resource.d/heartbeat/jira
-%exclude /usr/lib/ocf/resource.d/heartbeat/kamailio
-%exclude /usr/lib/ocf/resource.d/heartbeat/lxd-info
-%exclude /usr/lib/ocf/resource.d/heartbeat/machine-info
-%exclude /usr/lib/ocf/resource.d/heartbeat/mariadb
-%exclude /usr/lib/ocf/resource.d/heartbeat/minio
-%exclude /usr/lib/ocf/resource.d/heartbeat/mpathpersist
-%exclude /usr/lib/ocf/resource.d/heartbeat/iscsi
-%exclude /usr/lib/ocf/resource.d/heartbeat/jboss
-%exclude /usr/lib/ocf/resource.d/heartbeat/ldirectord
-%exclude /usr/lib/ocf/resource.d/heartbeat/lxc
-%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
-%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-floating-ip
-%exclude /usr/lib/ocf/resource.d/heartbeat/openstack-info
-%exclude /usr/lib/ocf/resource.d/heartbeat/ovsmonitor
-%exclude /usr/lib/ocf/resource.d/heartbeat/pgagent
-%exclude /usr/lib/ocf/resource.d/heartbeat/pingd
-%exclude /usr/lib/ocf/resource.d/heartbeat/pound
-%exclude /usr/lib/ocf/resource.d/heartbeat/proftpd
-%exclude /usr/lib/ocf/resource.d/heartbeat/rkt
-%exclude /usr/lib/ocf/resource.d/heartbeat/scsi2reservation
-%exclude /usr/lib/ocf/resource.d/heartbeat/sfex
-%exclude /usr/lib/ocf/resource.d/heartbeat/sg_persist
-%exclude /usr/lib/ocf/resource.d/heartbeat/syslog-ng
-%exclude /usr/lib/ocf/resource.d/heartbeat/varnish
-%exclude /usr/lib/ocf/resource.d/heartbeat/vmware
-%exclude /usr/lib/ocf/resource.d/heartbeat/zabbixserver
-%exclude /usr/lib/ocf/resource.d/heartbeat/mysql-proxy
-%exclude /usr/lib/ocf/resource.d/heartbeat/rsyslog
-%exclude /usr/lib/ocf/resource.d/heartbeat/vsftpd
-%exclude /usr/lib/ocf/resource.d/heartbeat/ZFS
-%exclude %{_mandir}/man7/ocf_heartbeat_clvm.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_LVM.7.gz
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/AoEtarget
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/AudibleAlarm
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ClusterMon
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/EvmsSCC
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/Evmsd
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ICP
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/LVM
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/LinuxSCSI
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ManageRAID
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ManageVE
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/Pure-FTPd
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/Raid1
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ServeRAID
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/SphinxSearchDaemon
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/Stateful
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/SysInfo
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/VIPArip
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/WAS
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/WAS6
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/WinPopup
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/Xen
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ZFS
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/anything
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/asterisk
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/clvm
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/dnsupdate
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/docker-compose
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/dovecot
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/dummypy
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/eDir88
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/fio
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ids
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/iface-bridge
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ipsec
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/iscsi
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/jboss
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/jira
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/kamailio
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ldirectord
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/lxc
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/lxd-info
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/machine-info
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/mariadb
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/mdraid
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/minio
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/mpathpersist
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/mysql-proxy
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/nvmet-*
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-floating-ip
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-info
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-virtual-ip
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/ovsmonitor
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/pgagent
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/pingd
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/pound
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/proftpd
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/rkt
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/rsyslog
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/scsi2reservation
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/sfex
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/sg_persist
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/smb-share
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/syslog-ng
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/varnish
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/vmware
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/vsftpd
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/zabbixserver
 %exclude %{_mandir}/man7/ocf_heartbeat_AoEtarget.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_AudibleAlarm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ClusterMon.7.gz
@@ -1111,6 +739,7 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_Evmsd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ICP.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_IPaddr.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_LVM.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_LinuxSCSI.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ManageRAID.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ManageVE.7.gz
@@ -1125,9 +754,14 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_WAS6.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_WinPopup.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_Xen.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_ZFS.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_anything.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_asterisk.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_clvm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_dnsupdate.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_docker-compose.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_dovecot.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_dummypy.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ids.7.gz
@@ -1141,28 +775,31 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_lxd-info.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_machine-info.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mariadb.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_mdraid.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_minio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mpathpersist.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_nvmet-*.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-cinder-volume.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-floating-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-info.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_openstack-virtual-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ovsmonitor.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pgagent.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pound.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_proftpd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_rkt.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_rsyslog.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_scsi2reservation.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_sfex.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_sg_persist.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_smb-share.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_syslog-ng.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_varnish.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_vmware.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_vsftpd.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_zabbixserver.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_rsyslog.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_ZFS.7.gz
 
 ###
 # Other excluded files.
@@ -1231,6 +868,13 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Sep 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-3
+- Rebase to resource-agents 4.9.0 upstream release.
+- gcp-pd-move/gcp-vpc-move-route: dont fail with configuration rc
+  when it might be a network hickup
+
+  Resolves: rhbz#1995178, rhbz#2008333
+
 * Mon Aug 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-98
 - storage-mon: new resource agent
 
