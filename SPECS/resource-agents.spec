@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	4%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	5%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -87,6 +87,8 @@ Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		bz1872754-pgsqlms-new-ra.patch
 Patch2:		bz1995178-storage-mon-fix-typo.patch
 Patch3:		bz2008333-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
+Patch4:		bz2003117-all-agents-set-correct-agent-ocf-version.patch
+Patch5:		bz2014415-nfsserver-add-nfs_server_scope-parameter.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -263,6 +265,8 @@ exit 1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -841,6 +845,13 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Tue Oct 19 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-5
+- All agents: set correct agent and OCF version in metadata
+- nfsserver: add nfs_server_scope parameter
+
+  Resolves: rhbz#2003117
+  Resolves: rhbz#2014415
+
 * Thu Oct 14 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-4
 - gcp-vpc-move-route/gcp-vpc-move-vip: add serviceaccount JSON file
   support
