@@ -70,7 +70,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	90%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.7
+Release:	98%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -268,10 +268,21 @@ Patch176:	bz1913932-3-gcp-vpc-move-route-make-vpc_network-optional.patch
 Patch177:	bz1937142-azure-lb-redirect-to-avoid-nc-dying-EPIPE-error.patch
 Patch178:	bz1940363-1-galera-redis-use-output-as.patch
 Patch179:	bz1940363-2-bundle-disable-validate-with.patch
-Patch180:	bz1943093-aws-vpc-move-ip-add-ENI-lookup.patch
-Patch181:	bz1973035-podman-fix-container-creation-race.patch
-Patch182:	bz1986868-podman-return-not-running-probe.patch
-Patch183:	bz1972236-LVM-activate-fix-drop-in.patch
+Patch180:	bz1891883-ethmonitor-vlan-fix.patch
+Patch181:	bz1902045-iface-vlan-vlan-not-unique.patch
+Patch182:	bz1924363-nfsserver-error-check-unmount.patch
+Patch183:	bz1932863-VirtualDomain-fix-pid-status.patch
+Patch184:	bz1920698-podman-return-not-running-probe.patch
+Patch185:	bz1939992-awsvip-dont-partially-match-IPs.patch
+Patch186:	bz1940094-aws-agents-dont-spam-logs.patch
+Patch187:	bz1939281-aws-vpc-move-ip-add-ENI-lookup.patch
+Patch188:	bz1934651-db2-add-PRIMARY-REMOTE_CATCHUP_PENDING-CONNECTED.patch
+Patch189:	bz1872754-pgsqlms-new-ra.patch
+Patch190:	bz1957765-gcp-vpc-move-vip-retry.patch
+Patch191:	bz1969968-lvmlockd-remove-with_cmirrord.patch
+Patch192:	bz1972035-LVM-activate-fix-drop-in.patch
+Patch193:	bz1972743-podman-fix-container-creation-race.patch
+Patch194:	bz1509319-storage-mon-new-ra.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -282,6 +293,8 @@ Patch1004:	bz1691456-gcloud-dont-detect-python2.patch
 Patch1005:	aliyun-vpc-move-ip-4-bundled.patch
 Patch1006:	python3-syntax-fixes.patch
 Patch1007:	aliyuncli-python3-fixes.patch
+Patch1008:	bz1935422-python-pygments-fix-CVE-2021-20270.patch
+Patch1009:	bz1943464-python-pygments-fix-CVE-2021-27291.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -420,6 +433,21 @@ Provides:	bundled(%{pyroute2}) = %{pyroute2_version}
 The Google Cloud Platform resource agents allows Google Cloud
 Platform instances to be managed in a cluster environment.
 %endif
+
+%package paf
+License:	PostgreSQL
+Summary:	PostgreSQL Automatic Failover (PAF) resource agent
+%if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
+Group:		System Environment/Base
+%else
+Group:		Productivity/Clustering/HA
+%endif
+Requires:	%{name} = %{version}-%{release}
+Requires:	perl-interpreter
+
+%description paf
+PostgreSQL Automatic Failover (PAF) resource agents allows PostgreSQL
+databases to be managed in a cluster environment.
 
 %prep
 %if 0%{?suse_version} == 0 && 0%{?fedora} == 0 && 0%{?centos_version} == 0 && 0%{?rhel} == 0
@@ -607,13 +635,25 @@ exit 1
 %patch177 -p1
 %patch178 -p1
 %patch179 -p1
-%patch180 -p1 -F2
+%patch180 -p1
 %patch181 -p1
 %patch182 -p1
 %patch183 -p1
+%patch184 -p1
+%patch185 -p1
+%patch186 -p1
+%patch187 -p1 -F2
+%patch188 -p1
+%patch189 -p1
+%patch190 -p1
+%patch191 -p1
+%patch192 -p1
+%patch193 -p1
+%patch194 -p1 -F2
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
+chmod 755 heartbeat/pgsqlms
 
 # bundles
 mkdir -p %{bundled_lib_dir}/gcp
@@ -752,6 +792,12 @@ cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
 # aliyun Python 3 fixes
 %patch1006 -p1
 %patch1007 -p1
+
+# fix CVE's in python-pygments
+pushd %{googlecloudsdk_dir}/lib/third_party
+%patch1008 -p1 -F2
+%patch1009 -p1 -F2
+popd
 %endif
 
 %build
@@ -981,6 +1027,9 @@ rm -rf %{buildroot}
 %exclude /usr/lib/ocf/resource.d/heartbeat/gcp*
 %exclude %{_mandir}/man7/*gcp*
 %exclude /usr/lib/%{name}/%{bundled_lib_dir}
+%exclude /usr/lib/ocf/resource.d/heartbeat/pgsqlms
+%exclude %{_mandir}/man7/*pgsqlms*
+%exclude %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 ###
 # Moved to separate packages
@@ -1173,37 +1222,66 @@ ccs_update_schema > /dev/null 2>&1 ||:
 /usr/lib/%{name}/%{bundled_lib_dir}/gcp
 %endif
 
+%files paf
+%doc paf_README.md
+%license paf_LICENSE
+%defattr(-,root,root)
+%{_usr}/lib/ocf/resource.d/heartbeat/pgsqlms
+%{_mandir}/man7/*pgsqlms*
+%{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
+
 %changelog
-* Tue Aug  3 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.7
-- LVM-activate: fix drop-in check to avoid re-creating drop-in
+* Mon Aug 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-98
+- storage-mon: new resource agent
 
-  Resolves: rhbz#1972236
+  Resolves: rhbz#1509319
 
-* Wed Jul 28 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.6
-- podman: return NOT_RUNNING when monitor cmd fails
-
-  Resolves: rhbz#1986868
-
-* Thu Jun 17 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.5
+* Thu Jun 17 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-97
 - podman: fix possible race during container creation
 
-  Resolves: rhbz#1973035
+  Resolves: rhbz#1972743
 
-* Wed Apr 14 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90.2
+* Tue Jun 15 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-96
+- LVM-activate: fix drop-in check to avoid re-creating drop-in
+
+  Resolves: rhbz#1972035
+
+* Fri Jun 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-95
+- lvmlockd: remove cmirrord support, as cmirrord is incompatible w/lvmlockd
+
+  Resolves: rhbz#1969968
+
+* Wed May 12 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-94
+- gcp-vpc-move-vip: add retry logic
+
+  Resolves: rhbz#1957765
+
+* Wed Apr 28 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-93
+- db2: add PRIMARY/REMOTE_CATCHUP_PENDING/CONNECTED status to promote-check
+- pgsqlms: new resource agent
+- python-pygments: fix CVE-2021-27291 and CVE-2021-20270
+
+  Resolves: rhbz#1872754, rhbz#1934651, rhbz#1935422, rhbz#1943464
+
+* Thu Apr  8 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-91
+- ethmonitor: fix vlan regex
+- iface-vlan: make vlan parameter not unique
+- nfsserver: error-check unmount
+- VirtualDomain: fix pid status regex
+- podman: return NOT_RUNNING when monitor cmd fails
+- awsvip: dont partially match similar IPs during
+- aws agents: dont spam log files
 - aws-vpc-move-ip: add ENI lookup
 
-  Resolves: rhbz#1943093
+  Resolves: rhbz#1891883, rhbz#1902045, rhbz#1924363, rhbz#1932863
+  Resolves: rhbz#1920698, rhbz#1939992, rhbz#1940094, rhbz#1939281
 
 * Mon Mar 22 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-90
 - galera/rabbitmq-cluster/redis: run crm_mon without validation when
-  running in bundle
-
-  Resolves: rhbz#1940363
+  running in bundle (1940363)
 
 * Thu Mar 11 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-89
-- azure-lb: redirect to avoid nc dying with EPIPE error
-
-  Resolves: rhbz#1937142
+- azure-lb: redirect to avoid nc dying with EPIPE error (1937142)
 
 * Thu Feb 25 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-87
 - gcp-vpc-move-route, gcp-vpc-move-vip: add project parameter and
