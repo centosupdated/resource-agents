@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	8%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	10%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -89,7 +89,9 @@ Patch2:		bz1995178-storage-mon-fix-typo.patch
 Patch3:		bz2008333-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
 Patch4:		bz2003117-all-agents-set-correct-agent-ocf-version.patch
 Patch5:		bz2014415-nfsserver-add-nfs_server_scope-parameter.patch
-Patch6:		bz2015789-gcp-ilb-fix-log_enable.patch
+Patch6:		bz2015789-gcp-ilb-1-fix-log_enable.patch
+Patch7:		bz2015789-gcp-ilb-2-only-check-log_cmd-if-log-enabled.patch
+Patch8:		bz2015789-gcp-ilb-3-use-bundled-gcloud.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -270,6 +272,8 @@ exit 1
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -850,7 +854,7 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
-* Mon Nov  8 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-8
+* Tue Nov  9 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-10
 - gcp-ilb: new resource agent
 
   Resolves: rhbz#2015789
