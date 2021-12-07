@@ -6,7 +6,7 @@ diff --color -uNr a/heartbeat/awseip b/heartbeat/awseip
  # Defaults
  #
 -OCF_RESKEY_awscli_default="/usr/bin/aws"
-+OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/aws/bin/aws"
++OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/awscli/bin/aws"
  OCF_RESKEY_profile_default="default"
  OCF_RESKEY_api_delay_default="3"
  
@@ -18,7 +18,7 @@ diff --color -uNr a/heartbeat/awsvip b/heartbeat/awsvip
  # Defaults
  #
 -OCF_RESKEY_awscli_default="/usr/bin/aws"
-+OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/aws/bin/aws"
++OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/awscli/bin/aws"
  OCF_RESKEY_profile_default="default"
  OCF_RESKEY_api_delay_default="3"
  
@@ -30,7 +30,7 @@ diff --color -uNr a/heartbeat/aws-vpc-move-ip b/heartbeat/aws-vpc-move-ip
  
  # Defaults
 -OCF_RESKEY_awscli_default="/usr/bin/aws"
-+OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/aws/bin/aws"
++OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/awscli/bin/aws"
  OCF_RESKEY_profile_default="default"
  OCF_RESKEY_region_default=""
  OCF_RESKEY_ip_default=""
@@ -42,7 +42,7 @@ diff --color -uNr a/heartbeat/aws-vpc-route53.in b/heartbeat/aws-vpc-route53.in
  
  # Defaults
 -OCF_RESKEY_awscli_default="/usr/bin/aws"
-+OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/aws/bin/aws"
++OCF_RESKEY_awscli_default="/usr/lib/fence-agents/support/awscli/bin/aws"
  OCF_RESKEY_profile_default="default"
  OCF_RESKEY_hostedzoneid_default=""
  OCF_RESKEY_fullname_default=""

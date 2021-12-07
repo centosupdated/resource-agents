@@ -20,7 +20,7 @@
 #
 
 %global upstream_prefix ClusterLabs-resource-agents
-%global upstream_version e76b7d3a
+%global upstream_version fd0720f7
 
 # Whether this platform defaults to using systemd as an init system
 # (needs to be evaluated prior to BuildRequires being enumerated and
@@ -44,15 +44,15 @@
 
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
-Version:	4.8.0
-Release:	13%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Version:	4.10.0
+Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		bz1952005-pgsqlms-new-ra.patch
-Patch2:		bz1991855-nfsserver-add-nfsconvert.patch
-Patch3:		bz1998039-nfsnotify-fix-notify_args-default.patch
+Patch2:		bz2021125-gcp-ilb-1-fix-log_enable.patch
+Patch3:		bz2021125-gcp-ilb-2-only-check-log_cmd-if-log-enabled.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -100,6 +100,7 @@ BuildRequires:  libxslt docbook_4 docbook-xsl-stylesheets
 Requires: /bin/bash /usr/bin/grep /bin/sed /bin/gawk
 Requires: /bin/ps /usr/bin/pkill /usr/bin/hostname /usr/bin/netstat
 Requires: /usr/sbin/fuser /bin/mount
+Requires: which
 
 # Filesystem / fs.sh / netfs.sh
 Requires: /sbin/fsck
@@ -123,6 +124,9 @@ Requires: /usr/sbin/lvm
 # nfsserver / netfs.sh
 Requires: /usr/sbin/rpc.nfsd /sbin/rpc.statd /usr/sbin/rpc.mountd
 
+# ocf.py
+Requires: python3
+
 # rgmanager
 %if %{with rgmanager}
 # ip.sh
@@ -145,6 +149,7 @@ License:	GPLv2+ and LGPLv2+
 Summary:	Cloud resource agents
 Requires:	%{name} = %{version}-%{release}
 Requires:	ha-cloud-support
+Requires:	socat
 Provides:	resource-agents-aliyun
 Obsoletes:	resource-agents-aliyun <= %{version}
 Provides:	resource-agents-gcp
@@ -173,13 +178,13 @@ exit 1
 %setup -q -n %{upstream_prefix}-%{upstream_version}
 %patch0 -p1 -F1
 %patch1 -p1
-%patch2 -p1 -F1
+%patch2 -p1
 %patch3 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
 %patch501 -p1
-%patch502 -p1 -F2
+%patch502 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -219,10 +224,10 @@ export CFLAGS
 %endif
 	%{conf_opt_fatal} \
 %if %{defined _unitdir}
-    --with-systemdsystemunitdir=%{_unitdir} \
+    SYSTEMD_UNIT_DIR=%{_unitdir} \
 %endif
 %if %{defined _tmpfilesdir}
-    --with-systemdtmpfilesdir=%{_tmpfilesdir} \
+    SYSTEMD_TMPFILES_DIR=%{_tmpfilesdir} \
     --with-rsctmpdir=/run/resource-agents \
 %endif
 	--with-pkg-name=%{name} \
@@ -350,6 +355,8 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/clvm
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/dnsupdate
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/docker*
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/dovecot
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/dummypy
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/eDir88
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/fio
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/ids
@@ -364,12 +371,15 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/lxd-info
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/machine-info
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mariadb
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/mdraid
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/minio
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mpathpersist
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mysql-proxy
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/nvmet-*
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-floating-ip
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-info
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-virtual-ip
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/ovsmonitor
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pgagent
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pingd
@@ -380,6 +390,7 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/scsi2reservation
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/sfex
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/sg_persist
+%exclude %{_usr}/lib/ocf/resource.d/heartbeat/smb-share
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/syslog-ng
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/varnish
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/vmware
@@ -413,6 +424,8 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_mandir}/man7/ocf_heartbeat_clvm.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_dnsupdate.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_docker*.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_dovecot.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_dummypy.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_eDir88.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_fio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ids.7.gz
@@ -426,12 +439,15 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_mandir}/man7/ocf_heartbeat_lxd-info.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_machine-info.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mariadb.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_mdraid.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_minio.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mpathpersist.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_nvmet-*.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-cinder-volume.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-floating-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_openstack-info.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_openstack-virtual-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ovsmonitor.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pgagent.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
@@ -442,6 +458,7 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_mandir}/man7/ocf_heartbeat_scsi2reservation.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_sfex.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_sg_persist.7.gz
+%exclude %{_mandir}/man7/ocf_heartbeat_smb-share.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_syslog-ng.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_varnish.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_vmware.7.gz
@@ -492,6 +509,27 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Tue Nov  9 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-3
+- gcp-ilb: new resource agent
+
+  Resolves: rhbz#2021125
+
+* Wed Nov  3 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-1
+- Rebase to resource-agents 4.10.0 upstream release.
+- nfsserver: add nfs_server_scope parameter
+
+  Resolves: rhbz#1995918
+  Resolves: rhbz#2015171
+
+* Thu Oct  7 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-2
+- Rebase to resource-agents 4.9.0 upstream release.
+- Add "which" dependency
+- All agents: set correct agent and OCF version in metadata
+
+  Resolves: rhbz#1995918
+  Resolves: rhbz#2011142
+  Resolves: rhbz#2003118
+
 * Thu Aug 26 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.8.0-13
 - nfsnotify: fix default value for "notify_args"
 
@@ -503,7 +541,6 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 - nfsserver: fix nfs-convert issue
 
   Resolves: rhbz#1997548, rhbz#1997576, rhbz#1991855
-
 * Mon Aug 16 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.8.0-11
 - Filesystem: force_unmount: remove "Default value" text from metadata
 
