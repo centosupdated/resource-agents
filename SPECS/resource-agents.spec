@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	11%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	12%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -83,16 +83,18 @@ Source5:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
 Source6:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
 Source7:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
 Source8:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
-Patch0:		nova-compute-wait-NovaEvacuate.patch
-Patch1:		bz1872754-pgsqlms-new-ra.patch
-Patch2:		bz1995178-storage-mon-fix-typo.patch
-Patch3:		bz2008333-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
-Patch4:		bz2003117-all-agents-set-correct-agent-ocf-version.patch
-Patch5:		bz2014415-nfsserver-add-nfs_server_scope-parameter.patch
-Patch6:		bz2015789-gcp-ilb-1-fix-log_enable.patch
-Patch7:		bz2015789-gcp-ilb-2-only-check-log_cmd-if-log-enabled.patch
-Patch8:		bz2015789-gcp-ilb-3-use-bundled-gcloud.patch
-Patch9:		bz2027591-nfsnotify-fix-notify_args-default.patch
+Patch0: 	nova-compute-wait-NovaEvacuate.patch
+Patch1: 	bz1872754-pgsqlms-new-ra.patch
+Patch2: 	bz1995178-storage-mon-fix-typo.patch
+Patch3: 	bz2008333-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
+Patch4: 	bz2003117-all-agents-set-correct-agent-ocf-version.patch
+Patch5: 	bz2014415-nfsserver-add-nfs_server_scope-parameter.patch
+Patch6: 	bz2015789-gcp-ilb-1-fix-log_enable.patch
+Patch7: 	bz2015789-gcp-ilb-2-only-check-log_cmd-if-log-enabled.patch
+Patch8: 	bz2015789-gcp-ilb-3-use-bundled-gcloud.patch
+Patch9: 	bz2027591-nfsnotify-fix-notify_args-default.patch
+Patch10:	bz2012057-Route-return-OCF_NOT_RUNNING-missing-route.patch
+Patch11:	bz2029706-db2-crm_attribute-use-forever.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -276,6 +278,8 @@ exit 1
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
+%patch11 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -856,6 +860,14 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Tue Dec  7 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-12
+- Route: return OCF_NOT_RUNNING for probe action when interface
+  or route doesnt exist
+- db2: use -l forever to fix crm_attribute issue
+
+  Resolves: rhbz#2012057
+  Resolves: rhbz#2029706
+
 * Tue Nov 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-11
 - nfsnotify: fix default value for "notify_args"
 
