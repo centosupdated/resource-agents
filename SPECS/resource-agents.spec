@@ -27,12 +27,8 @@
 ## google cloud
 # google-cloud-sdk bundle
 %global googlecloudsdk		google-cloud-sdk
-%global googlecloudsdk_version	241.0.0
+%global googlecloudsdk_version	360.0.0
 %global googlecloudsdk_dir	%{bundled_lib_dir}/gcp/%{googlecloudsdk}
-# python-httplib2 bundle
-%global httplib2		httplib2
-%global httplib2_version	0.18.1
-%global httplib2_dir		%{bundled_lib_dir}/gcp/%{httplib2}
 # python-pyroute2 bundle
 %global pyroute2		pyroute2
 %global pyroute2_version	0.4.13
@@ -70,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.1.1
-Release:	98%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	98%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -80,14 +76,13 @@ Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{googlecloudsdk}-%{googlecloudsdk_version}-linux-x86_64.tar.gz
-Source2:	%{httplib2}-%{httplib2_version}.tar.gz
-Source3:	%{pyroute2}-%{pyroute2_version}.tar.gz
-Source4:	%{colorama}-%{colorama_version}.tar.gz
-Source5:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
-Source6:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
-Source7:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
-Source8:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
-Source9:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
+Source2:	%{pyroute2}-%{pyroute2_version}.tar.gz
+Source3:	%{colorama}-%{colorama_version}.tar.gz
+Source4:	%{pycryptodome}-%{pycryptodome_version}.tar.gz
+Source5:	%{aliyunsdkcore}-%{aliyunsdkcore_version}.tar.gz
+Source6:	%{aliyunsdkecs}-%{aliyunsdkecs_version}.tar.gz
+Source7:	%{aliyunsdkvpc}-%{aliyunsdkvpc_version}.tar.gz
+Source8:	%{aliyuncli}-%{aliyuncli_version}.tar.gz
 Patch0:		nova-compute-wait-NovaEvacuate.patch
 Patch1:		LVM-volume_group_check_only.patch
 Patch2:		bz1552330-vdo-vol.patch
@@ -283,18 +278,19 @@ Patch191:	bz1969968-lvmlockd-remove-with_cmirrord.patch
 Patch192:	bz1972035-LVM-activate-fix-drop-in.patch
 Patch193:	bz1972743-podman-fix-container-creation-race.patch
 Patch194:	bz1509319-storage-mon-new-ra.patch
+Patch195:	bz2008955-gcp-pd-move-gcp-vpc-move-route-dont-fail-due-to-incorrect-rc.patch
+Patch196:	bz2011839-gcp-vpc-move-route-gcp-vpc-move-vip-add-serviceaccount-file-support.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
-Patch1001:	8-google-cloud-sdk-fixes.patch
-Patch1002:	9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
-Patch1003:	10-gcloud-support-info.patch
-Patch1004:	bz1691456-gcloud-dont-detect-python2.patch
-Patch1005:	aliyun-vpc-move-ip-4-bundled.patch
-Patch1006:	python3-syntax-fixes.patch
-Patch1007:	aliyuncli-python3-fixes.patch
-Patch1008:	bz1935422-python-pygments-fix-CVE-2021-20270.patch
-Patch1009:	bz1943464-python-pygments-fix-CVE-2021-27291.patch
+Patch1001:	9-google-cloud-sdk-oauth2client-python-rsa-to-cryptography.patch
+Patch1002:	10-gcloud-support-info.patch
+Patch1003:	bz1691456-gcloud-dont-detect-python2.patch
+Patch1004:	aliyun-vpc-move-ip-4-bundled.patch
+Patch1005:	python3-syntax-fixes.patch
+Patch1006:	aliyuncli-python3-fixes.patch
+Patch1007:	bz1935422-python-pygments-fix-CVE-2021-20270.patch
+Patch1008:	bz1943464-python-pygments-fix-CVE-2021-27291.patch
 
 Obsoletes:	heartbeat-resources <= %{version}
 Provides:	heartbeat-resources = %{version}
@@ -650,6 +646,8 @@ exit 1
 %patch192 -p1
 %patch193 -p1
 %patch194 -p1 -F2
+%patch195 -p1 -F1
+%patch196 -p1 -F2
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -662,31 +660,20 @@ mkdir -p %{bundled_lib_dir}/aliyun
 # google-cloud-sdk bundle
 %ifarch x86_64
 tar -xzf %SOURCE1 -C %{bundled_lib_dir}/gcp
-## upgrade httplib2 to fix CVE-2020-11078
-pushd %{googlecloudsdk_dir}
-rm -rf lib/third_party/httplib2
-popd
-
-# python-httplib2 bundle
-tar -xzf %SOURCE2 -C %{bundled_lib_dir}
-mv %{bundled_lib_dir}/%{httplib2}-%{httplib2_version} %{httplib2_dir}
-
 # gcp*: append bundled-directory to search path, gcloud-ra
 %patch1000 -p1
-# google-cloud-sdk fixes
-%patch1001 -p1
 # replace python-rsa with python-cryptography
-%patch1002 -p1
+%patch1001 -p1
 # gcloud support info
-%patch1003 -p1
+%patch1002 -p1
 # gcloud remove python 2 detection
-%patch1004 -p1
+%patch1003 -p1
 # rename gcloud
 mv %{googlecloudsdk_dir}/bin/gcloud %{googlecloudsdk_dir}/bin/gcloud-ra
 # keep googleapiclient
 mv %{googlecloudsdk_dir}/platform/bq/third_party/googleapiclient %{googlecloudsdk_dir}/lib/third_party
 # only keep gcloud
-rm -rf %{googlecloudsdk_dir}/bin/{bootstrapping,bq,dev_appserver.py,docker-credential-gcloud,endpointscfg.py,git-credential-gcloud.sh,gsutil,java_dev_appserver.sh} %{googlecloudsdk_dir}/{completion.*,deb,install.*,path.*,platform,properties,RELEASE_NOTES,rpm,VERSION}
+rm -rf %{googlecloudsdk_dir}/bin/{anthoscli,bootstrapping,bq,dev_appserver.py,docker-credential-gcloud,endpointscfg.py,git-credential-gcloud.sh,gsutil,java_dev_appserver.sh} %{googlecloudsdk_dir}/{completion.*,deb,install.*,path.*,platform,properties,RELEASE_NOTES,rpm,VERSION}
 # remove Python 2 code
 rm -rf %{googlecloudsdk_dir}/lib/third_party/*/python2
 # remove python-rsa
@@ -699,7 +686,7 @@ rm -rf %{googlecloudsdk_dir}/lib/third_party/dateutil
 cp %{googlecloudsdk_dir}/README %{googlecloudsdk}_README
 cp %{googlecloudsdk_dir}/lib/third_party/argparse/README.txt %{googlecloudsdk}_argparse_README.txt
 cp %{googlecloudsdk_dir}/LICENSE %{googlecloudsdk}_LICENSE
-cp %{httplib2_dir}/LICENSE %{googlecloudsdk}_httplib2_LICENSE
+cp %{googlecloudsdk_dir}/lib/third_party/httplib2/LICENSE %{googlecloudsdk}_httplib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/contextlib2/LICENSE %{googlecloudsdk}_contextlib2_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/concurrent/LICENSE %{googlecloudsdk}_concurrent_LICENSE
 cp %{googlecloudsdk_dir}/lib/third_party/yaml/LICENSE %{googlecloudsdk}_yaml_LICENSE
@@ -742,7 +729,7 @@ cp %{googlecloudsdk_dir}/lib/third_party/apitools/LICENSE %{googlecloudsdk}_apit
 cp %{googlecloudsdk_dir}/lib/third_party/containerregistry/LICENSE %{googlecloudsdk}_containerregistry_LICENSE
 
 # python-pyroute2 bundle
-tar -xzf %SOURCE3 -C %{bundled_lib_dir}/gcp
+tar -xzf %SOURCE2 -C %{bundled_lib_dir}/gcp
 mv %{bundled_lib_dir}/gcp/%{pyroute2}-%{pyroute2_version} %{pyroute2_dir}
 cp %{pyroute2_dir}/README.md %{pyroute2}_README.md
 cp %{pyroute2_dir}/README.license.md %{pyroute2}_README.license.md
@@ -750,7 +737,7 @@ cp %{pyroute2_dir}/LICENSE.Apache.v2 %{pyroute2}_LICENSE.Apache.v2
 cp %{pyroute2_dir}/LICENSE.GPL.v2 %{pyroute2}_LICENSE.GPL.v2
 
 # python-colorama bundle
-tar -xzf %SOURCE4 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE3 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{colorama}-%{colorama_version} %{colorama_dir}
 cp %{colorama_dir}/LICENSE.txt %{colorama}_LICENSE.txt
 cp %{colorama_dir}/README.rst %{colorama}_README.rst
@@ -761,42 +748,42 @@ rm -rf *.egg-info
 popd
 
 # python-pycryptodome bundle
-tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE4 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{pycryptodome}-%{pycryptodome_version} %{pycryptodome_dir}
 cp %{pycryptodome_dir}/README.rst %{pycryptodome}_README.rst
 cp %{pycryptodome_dir}/LICENSE.rst %{pycryptodome}_LICENSE.rst
 
 # python-aliyun-sdk-core bundle
-tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE5 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkcore}-%{aliyunsdkcore_version} %{aliyunsdkcore_dir}
 cp %{aliyunsdkcore_dir}/README.rst %{aliyunsdkcore}_README.rst
 
 # python-aliyun-sdk-ecs bundle
-tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE6 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkecs}-%{aliyunsdkecs_version} %{aliyunsdkecs_dir}
 cp %{aliyunsdkecs_dir}/README.rst %{aliyunsdkecs}_README.rst
 
 # python-aliyun-sdk-vpc bundle
-tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE7 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyunsdkvpc}-%{aliyunsdkvpc_version} %{aliyunsdkvpc_dir}
 cp %{aliyunsdkvpc_dir}/README.rst %{aliyunsdkvpc}_README.rst
 
 # aliyuncli bundle
-tar -xzf %SOURCE9 -C %{bundled_lib_dir}/aliyun
+tar -xzf %SOURCE8 -C %{bundled_lib_dir}/aliyun
 mv %{bundled_lib_dir}/aliyun/%{aliyuncli}-%{aliyuncli_version} %{aliyuncli_dir}
 cp %{aliyuncli_dir}/README.rst %{aliyuncli}_README.rst
 cp %{aliyuncli_dir}/LICENSE %{aliyuncli}_LICENSE
 # aliyun*: use bundled libraries
-%patch1005 -p1
+%patch1004 -p1
 
 # aliyun Python 3 fixes
+%patch1005 -p1
 %patch1006 -p1
-%patch1007 -p1
 
 # fix CVE's in python-pygments
 pushd %{googlecloudsdk_dir}/lib/third_party
+%patch1007 -p1 -F2
 %patch1008 -p1 -F2
-%patch1009 -p1 -F2
 popd
 %endif
 
@@ -846,12 +833,7 @@ JFLAGS="$(echo '%{_smp_mflags}')"
 
 make $JFLAGS
 
-# python-httplib2 bundle
 %ifarch x86_64
-pushd %{httplib2_dir}
-%{__python3} setup.py build
-popd
-
 # python-pyroute2 bundle
 pushd %{pyroute2_dir}
 %{__python3} setup.py build
@@ -902,11 +884,6 @@ mkdir -p %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 cp -a bin data lib %{buildroot}/usr/lib/%{name}/%{googlecloudsdk_dir}
 mkdir %{buildroot}/%{_bindir}
 ln -s /usr/lib/%{name}/%{googlecloudsdk_dir}/bin/gcloud-ra %{buildroot}/%{_bindir}
-popd
-
-# python-httplib2 bundle
-pushd %{httplib2_dir}
-%{__python3} setup.py install -O1 --skip-build --root %{buildroot} --install-lib /usr/lib/%{name}/%{googlecloudsdk_dir}/lib/third_party
 popd
 
 # python-pyroute2 bundle
@@ -1231,6 +1208,15 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Oct 14 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-98.2
+- gcp-vpc-move-route/gcp-vpc-move-vip: add serviceaccount JSON file
+  support
+- gcp-pd-move/gcp-vpc-move-route: dont fail with configuration rc
+  when it might be a network hickup
+
+  Resolves: rhbz#2011839
+  Resolves: rhbz#2008955
+
 * Mon Aug 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.1.1-98
 - storage-mon: new resource agent
 
