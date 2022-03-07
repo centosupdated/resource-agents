@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	15%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	16%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -97,7 +97,10 @@ Patch10:	bz2012057-Route-return-OCF_NOT_RUNNING-missing-route.patch
 Patch11:	bz2029706-1-db2-crm_attribute-use-forever.patch
 Patch12:	bz2029706-2-db2-fixes.patch
 Patch13:	bz1992661-mysql-use-ssl-mode.patch
-Patch14:	bz1654862-IPsrcaddr-dhcp-warning.patch
+Patch14:	bz1654862-1-IPsrcaddr-dhcp-warning.patch
+Patch15:	bz1654862-2-IPsrcaddr-error-message-route-not-found.patch
+Patch16:	bz1654862-3-IPsrcaddr-fix-indentation.patch
+Patch17:	bz1654862-4-IPsrcaddr-fixes.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -286,6 +289,9 @@ exit 1
 %patch12 -p1
 %patch13 -p1
 %patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -866,15 +872,16 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-16
+- IPsrcaddr: add warning about possible issues when used with DHCP,
+  and add error message when matching route not found
+
+  Resolves: rhbz#1654862
+
 * Thu Feb 24 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-15
 - db2: use -l forever to fix crm_attribute issue
 
   Resolves: rhbz#2029706
-
-* Tue Feb 15 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-14
-- IPsrcaddr: add warning about possible issues when used with DHCP
-
-  Resolves: rhbz#1654862
 
 * Thu Jan 20 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-13
 - mysql: add support for local SSL connection
