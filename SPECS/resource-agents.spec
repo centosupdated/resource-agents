@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	16%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -97,10 +97,11 @@ Patch10:	bz2012057-Route-return-OCF_NOT_RUNNING-missing-route.patch
 Patch11:	bz2029706-1-db2-crm_attribute-use-forever.patch
 Patch12:	bz2029706-2-db2-fixes.patch
 Patch13:	bz1992661-mysql-use-ssl-mode.patch
-Patch14:	bz1654862-1-IPsrcaddr-dhcp-warning.patch
-Patch15:	bz1654862-2-IPsrcaddr-error-message-route-not-found.patch
-Patch16:	bz1654862-3-IPsrcaddr-fix-indentation.patch
-Patch17:	bz1654862-4-IPsrcaddr-fixes.patch
+Patch14:	bz2064342-1-IPsrcaddr-dhcp-warning.patch
+Patch15:	bz2064342-2-IPsrcaddr-error-message-route-not-found.patch
+Patch16:	bz2064342-3-IPsrcaddr-fix-indentation.patch
+Patch17:	bz2064342-4-IPsrcaddr-fixes.patch
+Patch18:	bz1908146-bz1908147-bz1908148-bz1949114-update-openstack-agents.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -292,6 +293,7 @@ exit 1
 %patch15 -p1
 %patch16 -p1
 %patch17 -p1
+%patch18 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -714,10 +716,6 @@ rm -rf %{buildroot}
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mpathpersist
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mysql-proxy
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/nvmet-*
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-floating-ip
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-info
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-virtual-ip
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/ovsmonitor
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pgagent
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pingd
@@ -782,10 +780,6 @@ rm -rf %{buildroot}
 %exclude %{_mandir}/man7/ocf_heartbeat_mpathpersist.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_nvmet-*.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-cinder-volume.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-floating-ip.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-info.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-virtual-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ovsmonitor.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pgagent.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
@@ -872,11 +866,17 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Wed Mar 16 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-17
+- openstack-cinder-volume/openstack-floating-ip/openstack-info/
+  openstack-virtual-ip: new resource agents
+
+  Resolves: rhbz#1908146, rhbz#1908147, rhbz#1908148, rhbz#1949114
+
 * Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-16
 - IPsrcaddr: add warning about possible issues when used with DHCP,
   and add error message when matching route not found
 
-  Resolves: rhbz#1654862
+  Resolves: rhbz#2064342
 
 * Thu Feb 24 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-15
 - db2: use -l forever to fix crm_attribute issue
