@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	6%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -54,9 +54,13 @@ Patch1: 	bz1952005-pgsqlms-new-ra.patch
 Patch2: 	bz2021125-gcp-ilb-1-fix-log_enable.patch
 Patch3: 	bz2021125-gcp-ilb-2-only-check-log_cmd-if-log-enabled.patch
 Patch4: 	bz2029796-Route-return-OCF_NOT_RUNNING-missing-route.patch
-Patch5: 	bz2029704-db2-crm_attribute-use-forever.patch
-Patch6: 	bz2029753-podman-remove-anonymous-volumes.patch
-Patch7: 	bz2055016-IPsrcaddr-dhcp-warning.patch
+Patch5: 	bz2029704-1-db2-crm_attribute-use-forever.patch
+Patch6: 	bz2029704-2-db2-fixes.patch
+Patch7: 	bz2029753-podman-remove-anonymous-volumes.patch
+Patch8: 	bz2055016-1-IPsrcaddr-dhcp-warning.patch
+Patch9: 	bz2055016-2-IPsrcaddr-error-message-route-not-found.patch
+Patch10:	bz2055016-3-IPsrcaddr-fix-indentation.patch
+Patch11:	bz2055016-4-IPsrcaddr-fixes.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -188,6 +192,10 @@ exit 1
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -517,10 +525,16 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
-* Wed Feb 16 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-6
-- IPsrcaddr: add warning about possible issues when used with DHCP
+* Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9
+- IPsrcaddr: add warning about possible issues when used with DHCP,
+  and add error message when matching route not found
 
   Resolves: rhbz#2055016
+
+* Wed Feb 23 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-7
+- db2: use -l forever to fix crm_attribute issue
+
+  Resolves: rhbz#2029704
 
 * Wed Jan  5 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-5
 - podman: remove anonymous volumes
@@ -530,10 +544,8 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 * Tue Dec  7 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-4
 - Route: return OCF_NOT_RUNNING for probe action when interface
   or route doesnt exist
-- db2: use -l forever to fix crm_attribute issue
 
   Resolves: rhbz#2029796
-  Resolves: rhbz#2029704
 
 * Tue Nov  9 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-3
 - gcp-ilb: new resource agent
