@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	17%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	18%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -102,6 +102,7 @@ Patch15:	bz2064342-2-IPsrcaddr-error-message-route-not-found.patch
 Patch16:	bz2064342-3-IPsrcaddr-fix-indentation.patch
 Patch17:	bz2064342-4-IPsrcaddr-fixes.patch
 Patch18:	bz1908146-bz1908147-bz1908148-bz1949114-update-openstack-agents.patch
+Patch19:	bz2072043-LVM-activate-fix-fence-issue.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -294,6 +295,7 @@ exit 1
 %patch16 -p1
 %patch17 -p1
 %patch18 -p1
+%patch19 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -866,6 +868,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Apr  7 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-18
+- LVM-activate: use correct return code to fence failed node
+
+  Resolves: rhbz#2072043
+
 * Wed Mar 16 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-17
 - openstack-cinder-volume/openstack-floating-ip/openstack-info/
   openstack-virtual-ip: new resource agents
