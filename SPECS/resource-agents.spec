@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	18%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	19%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -103,6 +103,8 @@ Patch16:	bz2064342-3-IPsrcaddr-fix-indentation.patch
 Patch17:	bz2064342-4-IPsrcaddr-fixes.patch
 Patch18:	bz1908146-bz1908147-bz1908148-bz1949114-update-openstack-agents.patch
 Patch19:	bz2072043-LVM-activate-fix-fence-issue.patch
+Patch20:	bz2049414-Filesystem-1-fix-uuid-label-device-whitespace.patch
+Patch21:	bz2049414-Filesystem-2-improve-uuid-label-device-logic.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -296,6 +298,8 @@ exit 1
 %patch17 -p1
 %patch18 -p1
 %patch19 -p1
+%patch20 -p1
+%patch21 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -868,6 +872,12 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Apr 21 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-19
+- Filesystem: fix UUID/label device support when there's whitespace
+  between parameter and UUID/label
+
+  Resolves: rhbz#2049414
+
 * Thu Apr  7 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-18
 - LVM-activate: use correct return code to fence failed node
 
