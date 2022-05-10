@@ -20,4 +20,4 @@ diff -uNr a/heartbeat/gcp-vpc-move-route.in b/heartbeat/gcp-vpc-move-route.in
 +  sys.path.insert(0, '/usr/lib/resource-agents/bundled/gcp')
    import googleapiclient.discovery
    import pyroute2
-   try:
+ except ImportError:
