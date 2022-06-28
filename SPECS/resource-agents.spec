@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -61,6 +61,7 @@ Patch8: 	bz2055016-1-IPsrcaddr-dhcp-warning.patch
 Patch9: 	bz2055016-2-IPsrcaddr-error-message-route-not-found.patch
 Patch10:	bz2055016-3-IPsrcaddr-fix-indentation.patch
 Patch11:	bz2055016-4-IPsrcaddr-fixes.patch
+Patch12:	bz2087930-NovaEvacuate-add-user_domain-project_domain.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -196,6 +197,7 @@ exit 1
 %patch9 -p1
 %patch10 -p1
 %patch11 -p1
+%patch12 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -489,7 +491,8 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_mandir}/man8/ocf-tester.8*
 # ldirectord is not supported
 %exclude /etc/ha.d/resource.d/ldirectord
-%exclude /etc/rc.d/init.d/ldirectord
+%exclude %{_sysconfdir}/init.d/ldirectord
+%exclude %{_sysconfdir}/rc.d/init.d/ldirectord
 %exclude %{_unitdir}/ldirectord.service
 %exclude /etc/logrotate.d/ldirectord
 %exclude /usr/sbin/ldirectord
@@ -525,6 +528,11 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Jun  9 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.3
+- NovaEvacuate: add user_domain and project_domain parameters
+
+  Resolves: rhbz#2087930
+
 * Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9
 - IPsrcaddr: add warning about possible issues when used with DHCP,
   and add error message when matching route not found
