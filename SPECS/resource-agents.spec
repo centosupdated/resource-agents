@@ -69,7 +69,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	27%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	28%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -118,6 +118,7 @@ Patch26:	bz1908146-bz1908147-bz1908148-bz1949114-openstack-agents-warn-when-open
 Patch27:	bz2103370-ocf-tester-1-update.patch
 Patch28:	bz2103370-ocf-tester-2-remove-deprecated-lrmd-lrmadmin-code.patch
 Patch29:	bz1908146-bz1908147-bz1908148-bz1949114-openstack-agents-set-domain-parameters-default.patch
+Patch30:	bz2090370-CTDB-move-process-to-root-cgroup-if-rt-enabled.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -327,6 +328,7 @@ exit 1
 %patch27 -p1
 %patch28 -p1
 %patch29 -p1
+%patch30 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -902,6 +904,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Thu Aug  4 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-28
+- CTDB: move process to root cgroup if realtime scheduling is enabled
+
+  Resolves: rhbz#2090370
+
 * Thu Jul 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-27
 - ocf-tester: add testing tool
 
