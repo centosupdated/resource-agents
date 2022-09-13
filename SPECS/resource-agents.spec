@@ -66,7 +66,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	16%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	16%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.2
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -101,6 +101,7 @@ Patch14:	bz1654862-1-IPsrcaddr-dhcp-warning.patch
 Patch15:	bz1654862-2-IPsrcaddr-error-message-route-not-found.patch
 Patch16:	bz1654862-3-IPsrcaddr-fix-indentation.patch
 Patch17:	bz1654862-4-IPsrcaddr-fixes.patch
+Patch18:	bz2092262-CTDB-move-process-to-root-cgroup-if-rt-enabled.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -292,6 +293,7 @@ exit 1
 %patch15 -p1
 %patch16 -p1
 %patch17 -p1
+%patch18 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -872,6 +874,11 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Fri Aug  5 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-16.2
+- CTDB: move process to root cgroup if realtime scheduling is enabled
+
+  Resolves: rhbz#2092262
+
 * Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-16
 - IPsrcaddr: add warning about possible issues when used with DHCP,
   and add error message when matching route not found
