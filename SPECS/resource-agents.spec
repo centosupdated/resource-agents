@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
+Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -62,6 +62,8 @@ Patch9: 	bz2055016-2-IPsrcaddr-error-message-route-not-found.patch
 Patch10:	bz2055016-3-IPsrcaddr-fix-indentation.patch
 Patch11:	bz2055016-4-IPsrcaddr-fixes.patch
 Patch12:	bz2087930-NovaEvacuate-add-user_domain-project_domain.patch
+Patch13:	bz2130990-azure-events-az-new-ra.patch
+Patch14:	bz2134542-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -198,6 +200,8 @@ exit 1
 %patch10 -p1
 %patch11 -p1
 %patch12 -p1
+%patch13 -p1
+%patch14 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -528,6 +532,16 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.5
+- IPsrcaddr: proto, metric, scope and default route fixes
+
+  Resolves: rhbz#2134542
+
+* Tue Oct  4 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.4
+- azure-events-az: new resource agent
+
+  Resolves: rhbz#2130990
+
 * Thu Jun  9 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.3
 - NovaEvacuate: add user_domain and project_domain parameters
 
