@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	9%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.5
+Release:	23%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -61,9 +61,23 @@ Patch8: 	bz2055016-1-IPsrcaddr-dhcp-warning.patch
 Patch9: 	bz2055016-2-IPsrcaddr-error-message-route-not-found.patch
 Patch10:	bz2055016-3-IPsrcaddr-fix-indentation.patch
 Patch11:	bz2055016-4-IPsrcaddr-fixes.patch
-Patch12:	bz2087930-NovaEvacuate-add-user_domain-project_domain.patch
-Patch13:	bz2130990-azure-events-az-new-ra.patch
-Patch14:	bz2134542-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
+Patch12:	bz2069270-corosync-qnetd-new-ra.patch
+Patch13:	bz2065125-LVM-activate-fix-fence-issue.patch
+Patch14:	bz2065138-IPaddr2-enable-more-control-for-IPv6-addresses.patch
+Patch15:	bz2072371-Filesystem-1-fix-uuid-label-device-whitespace.patch
+Patch16:	bz2072371-Filesystem-2-improve-uuid-label-device-logic.patch
+Patch17:	bz2083081-bz2083086-bz2083090-bz2083092-update-openstack-agents.patch
+Patch18:	bz2081585-NovaEvacuate-add-user_domain-project_domain.patch
+Patch19:	bz2094828-lvmlockd-fail-when-use_lvmlockd-not-set.patch
+Patch20:	bz2093213-aws-vpc-move-ip-add-interface-label-support.patch
+Patch21:	bz2063877-all-agents-use-promotable-terms.patch
+Patch22:	bz2083090-openstack-info-fix-bashism.patch
+Patch23:	bz2083081-bz2083086-bz2083092-openstack-agents-fixes.patch
+Patch24:	bz2083081-bz2083086-bz2083090-bz2083092-openstack-agents-warn-when-openstackcli-slow.patch
+Patch25:	bz2083081-bz2083086-bz2083090-bz2083092-openstack-agents-set-domain-parameters-default.patch
+Patch26:	bz2103374-ocf-tester-1-update.patch
+Patch27:	bz2103374-ocf-tester-2-remove-deprecated-lrmd-lrmadmin-code.patch
+Patch28:	bz2110452-ethmonitor-ovsmonitor-pgsql-fix-attrd_updater-q.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -118,7 +132,7 @@ Requires: /sbin/fsck
 Requires: /usr/sbin/fsck.ext2 /usr/sbin/fsck.ext3 /usr/sbin/fsck.ext4
 Requires: /usr/sbin/fsck.xfs
 Requires: /sbin/mount.nfs /sbin/mount.nfs4
-%if 0%{?fedora} < 33 || (0%{?rhel} && 0%{?rhel} < 9) || (0%{?centos} && 0%{?centos} < 9) || 0%{?suse_version}
+%if (0%{?fedora} && 0%{?fedora} < 33) || (0%{?rhel} && 0%{?rhel} < 9) || (0%{?centos} && 0%{?centos} < 9) || 0%{?suse_version}
 %if (0%{?rhel} && 0%{?rhel} < 8) || (0%{?centos} && 0%{?centos} < 8)
 Requires: /usr/sbin/mount.cifs
 %else
@@ -202,6 +216,20 @@ exit 1
 %patch12 -p1
 %patch13 -p1
 %patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
+%patch26 -p1
+%patch27 -p1
+%patch28 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -314,6 +342,7 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_datadir}/%{name}/ocft/runocft
 %exclude %{_datadir}/%{name}/ocft/runocft.prereq
 
+%{_sbindir}/ocf-tester
 %{_sbindir}/ocft
 
 %{_includedir}/heartbeat
@@ -325,6 +354,7 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %endif
 
 %{_mandir}/man7/*.7*
+%{_mandir}/man8/ocf-tester.8*
 
 ###
 # Supported, but in another sub package
@@ -398,10 +428,6 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mpathpersist
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/mysql-proxy
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/nvmet-*
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-cinder-volume
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-floating-ip
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-info
-%exclude %{_usr}/lib/ocf/resource.d/heartbeat/openstack-virtual-ip
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/ovsmonitor
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pgagent
 %exclude %{_usr}/lib/ocf/resource.d/heartbeat/pingd
@@ -466,10 +492,6 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude %{_mandir}/man7/ocf_heartbeat_mpathpersist.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_mysql-proxy.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_nvmet-*.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-cinder-volume.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-floating-ip.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-info.7.gz
-%exclude %{_mandir}/man7/ocf_heartbeat_openstack-virtual-ip.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_ovsmonitor.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pgagent.7.gz
 %exclude %{_mandir}/man7/ocf_heartbeat_pingd.7.gz
@@ -490,9 +512,6 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 ###
 # Other excluded files.
 ###
-# This tool has to be updated for the new pacemaker lrmd.
-%exclude %{_sbindir}/ocf-tester
-%exclude %{_mandir}/man8/ocf-tester.8*
 # ldirectord is not supported
 %exclude /etc/ha.d/resource.d/ldirectord
 %exclude %{_sysconfdir}/init.d/ldirectord
@@ -532,22 +551,61 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
-* Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.5
-- IPsrcaddr: proto, metric, scope and default route fixes
+* Tue Jul 26 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-23
+- ethmonitor/pgsql: remove attrd_updater "-q" parameter to solve issue
+  with Pacemaker 2.1.3+ not ignoring it
 
-  Resolves: rhbz#2134542
+  Resolves: rhbz#2110452
 
-* Tue Oct  4 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.4
-- azure-events-az: new resource agent
+* Thu Jul 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-22
+- ocf-tester: add testing tool
 
-  Resolves: rhbz#2130990
+  Resolves: rhbz#2103374
 
-* Thu Jun  9 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9.3
+* Thu Jul 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-20
+- openstack-cinder-volume/openstack-floating-ip/openstack-info/
+  openstack-virtual-ip: new resource agents
+
+  Resolves: rhbz#2083081, rhbz#2083086, rhbz#2083090, rhbz#2083092
+
+* Mon Jun 20 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-18
+- all agents: use promotable terms
+
+  Resolves: rhbz#2063877
+
+* Thu Jun  9 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-17
+- lvmlockd: fail when use_lvmlockd has not been set
+- aws-vpc-move-ip: add interface label support
+
+  Resolves: rhbz#2094828
+  Resolves: rhbz#2093213
+
+* Tue May 17 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-15
 - NovaEvacuate: add user_domain and project_domain parameters
 
-  Resolves: rhbz#2087930
+  Resolves: rhbz#2081585
 
-* Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-9
+* Thu Apr 21 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-12
+- Filesystem: fix UUID/label device support when there's whitespace
+  between parameter and UUID/label
+
+  Resolves: rhbz#2072371
+
+* Tue Apr  5 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-11
+- LVM-activate: use correct return code to fence failed node
+- IPaddr2: enable more control for IPv6 addresses
+
+  Resolves: rhbz#2065125
+  Resolves: rhbz#2065138
+
+* Tue Mar 29 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-10
+- corosync-qnetd: new resource agent
+- spec: remove Samba/CIFS dependency
+
+  Resolves: rhbz#2069270
+  Resolves: rhbz#1826455
+
+* Thu Mar  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-8
 - IPsrcaddr: add warning about possible issues when used with DHCP,
   and add error message when matching route not found
 
