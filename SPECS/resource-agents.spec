@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	23%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	23%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -78,6 +78,8 @@ Patch25:	bz2083081-bz2083086-bz2083090-bz2083092-openstack-agents-set-domain-par
 Patch26:	bz2103374-ocf-tester-1-update.patch
 Patch27:	bz2103374-ocf-tester-2-remove-deprecated-lrmd-lrmadmin-code.patch
 Patch28:	bz2110452-ethmonitor-ovsmonitor-pgsql-fix-attrd_updater-q.patch
+Patch29:	bz2130989-azure-events-az-new-ra.patch
+Patch30:	bz2134541-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -230,6 +232,8 @@ exit 1
 %patch26 -p1
 %patch27 -p1
 %patch28 -p1
+%patch29 -p1
+%patch30 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -551,6 +555,16 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-23.3
+- IPsrcaddr: proto, metric, scope and default route fixes
+
+  Resolves: rhbz#2134541
+
+* Tue Oct  4 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-23.2
+- azure-events-az: new resource agent
+
+  Resolves: rhbz#2130989
+
 * Tue Jul 26 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-23
 - ethmonitor/pgsql: remove attrd_updater "-q" parameter to solve issue
   with Pacemaker 2.1.3+ not ignoring it
