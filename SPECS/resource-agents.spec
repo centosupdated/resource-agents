@@ -69,7 +69,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	31%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	32%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -127,6 +127,8 @@ Patch35:	bz2109159-storage_mon-4-fix-possible-false-negatives.patch
 Patch36:	bz1905820-LVM-activate-fix-return-codes.patch
 Patch37:	bz1977012-azure-events-az-new-ra.patch
 Patch38:	bz2133682-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
+Patch39:	bz2141836-vdo-vol-dont-fail-probe-action.patch
+Patch40:	bz2049319-Filesystem-add-support-for-Amazon-EFS.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -345,6 +347,8 @@ exit 1
 %patch36 -p1
 %patch37 -p1
 %patch38 -p1
+%patch39 -p1
+%patch40 -p1 -F1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -920,6 +924,14 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Mon Nov 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-32
+- Filesystem: add support for Amazon EFS (Elastic File System)
+- vdo-vol: dont fail probe action when the underlying device doesnt
+  exist
+
+  Resolves: rhbz#2049319
+  Resolves: rhbz#2141836
+
 * Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-31
 - IPsrcaddr: proto, metric, scope and default route fixes
 
