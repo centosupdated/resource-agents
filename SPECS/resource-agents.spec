@@ -69,7 +69,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.9.0
-Release:	29%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	40%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -120,6 +120,22 @@ Patch28:	bz2103370-ocf-tester-2-remove-deprecated-lrmd-lrmadmin-code.patch
 Patch29:	bz1908146-bz1908147-bz1908148-bz1949114-openstack-agents-set-domain-parameters-default.patch
 Patch30:	bz2090370-CTDB-move-process-to-root-cgroup-if-rt-enabled.patch
 Patch31:	bz2116941-ethmonitor-ovsmonitor-pgsql-fix-attrd_updater-q.patch
+Patch32:	bz2109159-storage_mon-1-exit-after-help.patch
+Patch33:	bz2109159-storage_mon-2-fix-specified-scores-count.patch
+Patch34:	bz2109159-storage_mon-3-fix-child-process-exit.patch
+Patch35:	bz2109159-storage_mon-4-fix-possible-false-negatives.patch
+Patch36:	bz1905820-LVM-activate-fix-return-codes.patch
+Patch37:	bz1977012-azure-events-az-new-ra.patch
+Patch38:	bz2133682-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
+Patch39:	bz2141836-vdo-vol-dont-fail-probe-action.patch
+Patch40:	bz2049319-Filesystem-add-support-for-Amazon-EFS.patch
+Patch41:	bz2127117-nfsserver-nfsv4_only-parameter.patch
+Patch42:	bz2139131-mysql-common-return-error-if-kill-fails.patch
+Patch43:	bz2157873-1-all-ras-validate-all-OCF_CHECK_LEVEL-10.patch
+Patch44:	bz2157873-2-Filesystem-CTDB-validate-all-improvements.patch
+Patch45:	bz2157873-3-pgsqlms-validate-all-OCF_CHECK_LEVEL-10.patch
+Patch46:	bz2157873-4-exportfs-pgsql-validate-all-fixes.patch
+Patch47:	bz2157873-5-pgsqlms-alidate-all-OCF_CHECK_LEVEL-10.patch
 
 # bundle patches
 Patch1000:	7-gcp-bundled.patch
@@ -331,6 +347,22 @@ exit 1
 %patch29 -p1
 %patch30 -p1
 %patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+%patch45 -p1
+%patch46 -p1
+%patch47 -p1
 
 chmod 755 heartbeat/nova-compute-wait
 chmod 755 heartbeat/NovaEvacuate
@@ -350,7 +382,7 @@ tar -xzf %SOURCE1 -C %{bundled_lib_dir}/gcp
 # gcloud support info
 %patch1002 -p1
 # configure: skip bundled gcp lib checks
-%patch1003 -p1
+%patch1003 -p1 -F1
 # gcloud remove python 2 detection
 %patch1004 -p1
 # rename gcloud
@@ -906,6 +938,46 @@ ccs_update_schema > /dev/null 2>&1 ||:
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Tue Jan 17 2023 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-40
+- all agents: dont check notify/promotable settings during
+  validate-action
+
+  Resolves: rhbz#2157873
+
+* Thu Nov 24 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-35
+- mysql-common: return error in stop-action if kill fails to stop
+  the process, so the node can get fenced
+
+  Resolves: rhbz#2139131
+
+* Tue Nov 22 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-34
+- nfsserver: add nfsv4_only parameter to make it run without
+  rpc-statd/rpcbind services
+
+  Resolves: rhbz#2127117
+
+* Mon Nov 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-33
+- Filesystem: add support for Amazon EFS (Elastic File System)
+- vdo-vol: dont fail probe action when the underlying device doesnt
+  exist
+
+  Resolves: rhbz#2049319
+  Resolves: rhbz#2141836
+
+* Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-31
+- IPsrcaddr: proto, metric, scope and default route fixes
+
+  Resolves: rhbz#2133682
+
+* Thu Sep  8 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-30
+- storage_mon: fix specified scores count and possible false negatives
+- LVM-activate: use correct return codes to fix unexpected behaviour
+- azure-events-az: new resource agent
+
+  Resolves: rhbz#2109159
+  Resolves: rhbz#1905820
+  Resolves: rhbz#1977012
+
 * Wed Aug 10 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.9.0-29
 - ethmonitor/pgsql: remove attrd_updater "-q" parameter to solve issue
   with Pacemaker 2.1.3+ not ignoring it
