@@ -45,7 +45,7 @@
 Name:		resource-agents
 Summary:	Open Source HA Reusable Cluster Resource Scripts
 Version:	4.10.0
-Release:	23%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	34%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+ and LGPLv2+
 URL:		https://github.com/ClusterLabs/resource-agents
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
@@ -78,6 +78,21 @@ Patch25:	bz2083081-bz2083086-bz2083090-bz2083092-openstack-agents-set-domain-par
 Patch26:	bz2103374-ocf-tester-1-update.patch
 Patch27:	bz2103374-ocf-tester-2-remove-deprecated-lrmd-lrmadmin-code.patch
 Patch28:	bz2110452-ethmonitor-ovsmonitor-pgsql-fix-attrd_updater-q.patch
+Patch29:	bz2109161-storage_mon-1-exit-after-help.patch
+Patch30:	bz2109161-storage_mon-2-fix-specified-scores-count.patch
+Patch31:	bz2109161-storage_mon-3-fix-child-process-exit.patch
+Patch32:	bz2109161-storage_mon-4-fix-possible-false-negatives.patch
+Patch33:	bz2102126-LVM-activate-fix-return-codes.patch
+Patch34:	bz2111147-azure-events-az-new-ra.patch
+Patch35:	bz2134411-IPsrcaddr-proto-metric-scope-default-route-fixes.patch
+Patch36:	bz2142002-Filesystem-add-support-for-Amazon-EFS.patch
+Patch37:	bz2127121-nfsserver-nfsv4_only-parameter.patch
+Patch38:	bz2145260-mysql-common-return-error-if-kill-fails.patch
+Patch39:	bz2157872-1-all-ras-validate-all-OCF_CHECK_LEVEL-10.patch
+Patch40:	bz2157872-2-Filesystem-CTDB-validate-all-improvements.patch
+Patch41:	bz2157872-3-pgsqlms-validate-all-OCF_CHECK_LEVEL-10.patch
+Patch42:	bz2157872-4-exportfs-pgsql-validate-all-fixes.patch
+Patch43:	bz2157872-5-pgsqlms-alidate-all-OCF_CHECK_LEVEL-10.patch
 
 # bundled ha-cloud-support libs
 Patch500:	ha-cloud-support-aws.patch
@@ -230,6 +245,21 @@ exit 1
 %patch26 -p1
 %patch27 -p1
 %patch28 -p1
+%patch29 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
+%patch42 -p1
+%patch43 -p1
 
 # bundled ha-cloud-support libs
 %patch500 -p1
@@ -551,6 +581,43 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %{_usr}/lib/ocf/lib/heartbeat/OCF_*.pm
 
 %changelog
+* Wed Jan 25 2023 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-34
+- all agents: dont check notify/promotable settings during
+  validate-action
+
+  Resolves: rhbz#2157872
+
+* Thu Nov 24 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-28
+- mysql-common: return error in stop-action if kill fails to stop
+  the process, so the node can get fenced
+
+  Resolves: rhbz#2145260
+
+* Tue Nov 22 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-27
+- nfsserver: add nfsv4_only parameter to make it run without
+  rpc-statd/rpcbind services
+
+  Resolves: rhbz#2127121
+
+* Mon Nov 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-26
+- Filesystem: add support for Amazon EFS (Elastic File System)
+
+  Resolves: rhbz#2142002
+
+* Fri Oct 14 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-25
+- IPsrcaddr: proto, metric, scope and default route fixes
+
+  Resolves: rhbz#2134411
+
+* Thu Sep  8 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-24
+- storage_mon: fix specified scores count and possible false negatives
+- LVM-activate: use correct return codes to fix unexpected behaviour
+- azure-events-az: new resource agent
+
+  Resolves: rhbz#2109161
+  Resolves: rhbz#2102126
+  Resolves: rhbz#2111147
+
 * Tue Jul 26 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 4.10.0-23
 - ethmonitor/pgsql: remove attrd_updater "-q" parameter to solve issue
   with Pacemaker 2.1.3+ not ignoring it
