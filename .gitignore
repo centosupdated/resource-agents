@@ -9,7 +9,7 @@ SOURCES/colorama-0.3.3.tar.gz
 SOURCES/google-cloud-sdk-206.0.0-linux-x86_64.tar.gz
 SOURCES/httplib2-0.18.1.tar.gz
 SOURCES/jmespath-0.7.1.tar.gz
-SOURCES/pycryptodome-3.6.4.tar.gz
+SOURCES/pycryptodome-3.20.0.tar.gz
 SOURCES/pyroute2-0.4.13.tar.gz
 SOURCES/sap_cluster_connector-0015fe2.tar.gz
 SOURCES/sap_cluster_connector-f3644f5.tar.gz
